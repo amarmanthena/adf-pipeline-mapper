@@ -1,0 +1,26 @@
+{
+    "name": "TR_StoreMaster_FileArrived",
+    "properties": {
+        "annotations": [],
+        "runtimeState": "Started",
+        "type": "BlobEventsTrigger",
+        "pipelines": [
+            {
+                "pipelineReference": {
+                    "referenceName": "PL_Build_Dimensions",
+                    "type": "PipelineReference"
+                },
+                "parameters": {}
+            }
+        ],
+        "typeProperties": {
+            "blobPathBeginsWith": "/raw/blobs/storemaster/",
+            "blobPathEndsWith": ".csv",
+            "ignoreEmptyBlobs": true,
+            "events": [
+                "Microsoft.Storage.BlobCreated"
+            ],
+            "scope": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-larkspur-data/providers/Microsoft.Storage/storageAccounts/larkspurlake"
+        }
+    }
+}

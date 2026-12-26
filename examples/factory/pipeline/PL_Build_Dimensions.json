@@ -1,0 +1,175 @@
+{
+    "name": "PL_Build_Dimensions",
+    "properties": {
+        "description": "Builds customer, product and store dimensions in the warehouse.",
+        "activities": [
+            {
+                "name": "LoadDimCustomer",
+                "type": "ExecuteDataFlow",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.02:00:00",
+                    "retry": 1,
+                    "retryIntervalInSeconds": 60,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "dataflow": {
+                        "referenceName": "DF_Dim_Customer",
+                        "type": "DataFlowReference",
+                        "parameters": {},
+                        "datasetParameters": {
+                            "srcEcom": {
+                                "SchemaName": "stg",
+                                "TableName": "EcomOrders"
+                            },
+                            "srcPos": {
+                                "SchemaName": "stg",
+                                "TableName": "PosSales"
+                            },
+                            "srcCurrentDim": {
+                                "SchemaName": "dw",
+                                "TableName": "DimCustomer"
+                            },
+                            "sinkDimCustomer": {
+                                "SchemaName": "dw",
+                                "TableName": "DimCustomer"
+                            }
+                        }
+                    },
+                    "compute": {
+                        "coreCount": 32,
+                        "computeType": "MemoryOptimized"
+                    },
+                    "traceLevel": "Fine"
+                }
+            },
+            {
+                "name": "LoadDimProduct",
+                "type": "SqlServerStoredProcedure",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.02:00:00",
+                    "retry": 1,
+                    "retryIntervalInSeconds": 60,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "linkedServiceName": {
+                    "referenceName": "LS_AzureSql_DW",
+                    "type": "LinkedServiceReference"
+                },
+                "typeProperties": {
+                    "storedProcedureName": "[dw].[usp_Load_DimProduct]"
+                }
+            },
+            {
+                "name": "MergeDimStore",
+                "type": "Script",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.02:00:00",
+                    "retry": 1,
+                    "retryIntervalInSeconds": 60,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "linkedServiceName": {
+                    "referenceName": "LS_AzureSql_DW",
+                    "type": "LinkedServiceReference"
+                },
+                "typeProperties": {
+                    "scripts": [
+                        {
+                            "type": "NonQuery",
+                            "text": "MERGE dw.DimStore AS t USING stg.StoreMaster AS s ON t.StoreId = s.StoreId WHEN MATCHED THEN UPDATE SET t.StoreName = s.StoreName, t.Region = s.Region WHEN NOT MATCHED THEN INSERT (StoreId, StoreName, Region) VALUES (s.StoreId, s.StoreName, s.Region);"
+                        }
+                    ],
+                    "scriptBlockExecutionTimeout": "02:00:00"
+                }
+            },
+            {
+                "name": "CheckEnvironment",
+                "type": "Switch",
+                "dependsOn": [
+                    {
+                        "activity": "LoadDimCustomer",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    },
+                    {
+                        "activity": "LoadDimProduct",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    },
+                    {
+                        "activity": "MergeDimStore",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "userProperties": [],
+                "typeProperties": {
+                    "on": {
+                        "value": "@pipeline().globalParameters.Environment",
+                        "type": "Expression"
+                    },
+                    "cases": [
+                        {
+                            "value": "prod",
+                            "activities": [
+                                {
+                                    "name": "RefreshDimStats",
+                                    "type": "Script",
+                                    "dependsOn": [],
+                                    "policy": {
+                                        "timeout": "0.02:00:00",
+                                        "retry": 1,
+                                        "retryIntervalInSeconds": 60,
+                                        "secureOutput": false,
+                                        "secureInput": false
+                                    },
+                                    "userProperties": [],
+                                    "linkedServiceName": {
+                                        "referenceName": "LS_AzureSql_DW",
+                                        "type": "LinkedServiceReference"
+                                    },
+                                    "typeProperties": {
+                                        "scripts": [
+                                            {
+                                                "type": "NonQuery",
+                                                "text": "UPDATE STATISTICS dw.DimCustomer; UPDATE STATISTICS dw.DimStore;"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    ],
+                    "defaultActivities": [
+                        {
+                            "name": "SkipStatsOutsideProd",
+                            "type": "Wait",
+                            "dependsOn": [],
+                            "userProperties": [],
+                            "typeProperties": {
+                                "waitTimeInSeconds": 1
+                            }
+                        }
+                    ]
+                }
+            }
+        ],
+        "folder": {
+            "name": "Warehouse"
+        },
+        "annotations": []
+    }
+}

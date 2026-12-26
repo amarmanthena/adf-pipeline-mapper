@@ -1,0 +1,14 @@
+{
+    "name": "LS_AzureSql_DW",
+    "properties": {
+        "type": "AzureSqlDatabase",
+        "annotations": [],
+        "typeProperties": {
+            "connectionString": "Integrated Security=False;Encrypt=True;Connection Timeout=30;Data Source=larkspur-dw.database.windows.net;Initial Catalog=larkspur_dw"
+        },
+        "connectVia": {
+            "referenceName": "AutoResolveIntegrationRuntime",
+            "type": "IntegrationRuntimeReference"
+        }
+    }
+}

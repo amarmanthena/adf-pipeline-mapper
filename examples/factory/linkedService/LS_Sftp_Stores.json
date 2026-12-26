@@ -1,0 +1,26 @@
+{
+    "name": "LS_Sftp_Stores",
+    "properties": {
+        "type": "Sftp",
+        "annotations": [],
+        "typeProperties": {
+            "host": "sftp.stores.larkspur-retail.example",
+            "port": 22,
+            "skipHostKeyValidation": false,
+            "authenticationType": "Basic",
+            "userName": "adf_pos",
+            "password": {
+                "type": "AzureKeyVaultSecret",
+                "store": {
+                    "referenceName": "LS_KeyVault",
+                    "type": "LinkedServiceReference"
+                },
+                "secretName": "sftp-stores-password"
+            }
+        },
+        "connectVia": {
+            "referenceName": "AutoResolveIntegrationRuntime",
+            "type": "IntegrationRuntimeReference"
+        }
+    }
+}

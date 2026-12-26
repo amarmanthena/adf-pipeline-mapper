@@ -1,0 +1,14 @@
+{
+    "name": "LS_Adls_Lake",
+    "properties": {
+        "type": "AzureBlobFS",
+        "annotations": [],
+        "typeProperties": {
+            "url": "https://larkspurlake.dfs.core.windows.net/"
+        },
+        "connectVia": {
+            "referenceName": "AutoResolveIntegrationRuntime",
+            "type": "IntegrationRuntimeReference"
+        }
+    }
+}

@@ -1,0 +1,30 @@
+flowchart LR
+    t_TR_Finance_Daily_Window(["TR_Finance_Daily_Window<br/>TumblingWindowTrigger"])
+    t_TR_Hourly_CustomerSync(["TR_Hourly_CustomerSync<br/>ScheduleTrigger"])
+    t_TR_Nightly_0200(["TR_Nightly_0200<br/>ScheduleTrigger"])
+    t_TR_StoreMaster_FileArrived(["TR_StoreMaster_FileArrived<br/>BlobEventsTrigger"])
+    t_TR_Weekly_Archive(["TR_Weekly_Archive<br/>ScheduleTrigger (stopped)"])
+    p_PL_Archive_Raw_Files["PL_Archive_Raw_Files<br/>5 activities"]
+    p_PL_Build_Dimensions["PL_Build_Dimensions<br/>6 activities"]
+    p_PL_Build_Sales_Facts["PL_Build_Sales_Facts<br/>6 activities"]
+    p_PL_Customer_Merge["PL_Customer_Merge<br/>2 activities"]
+    p_PL_Customer_Sync["PL_Customer_Sync<br/>3 activities"]
+    p_PL_Export_Finance_Daily["PL_Export_Finance_Daily<br/>1 activities"]
+    p_PL_Ingest_Ecom_Orders["PL_Ingest_Ecom_Orders<br/>4 activities"]
+    p_PL_Ingest_POS_Sales["PL_Ingest_POS_Sales<br/>5 activities"]
+    p_PL_Legacy_Promo_Load["PL_Legacy_Promo_Load<br/>1 activities"]
+    p_PL_Master_NightlyLoad["PL_Master_NightlyLoad<br/>8 activities"]
+    p_PL_Refresh_Inventory["PL_Refresh_Inventory<br/>4 activities"]
+    t_TR_Finance_Daily_Window -.-> p_PL_Export_Finance_Daily
+    t_TR_Hourly_CustomerSync -.-> p_PL_Customer_Sync
+    t_TR_Nightly_0200 -.-> p_PL_Master_NightlyLoad
+    t_TR_StoreMaster_FileArrived -.-> p_PL_Build_Dimensions
+    t_TR_Weekly_Archive -.-> p_PL_Archive_Raw_Files
+    p_PL_Customer_Merge -->|"RetryWholeSync"| p_PL_Customer_Sync
+    p_PL_Customer_Sync -->|"ExecMergeCustomers"| p_PL_Customer_Merge
+    p_PL_Master_NightlyLoad -->|"ExecIngestPOS"| p_PL_Ingest_POS_Sales
+    p_PL_Master_NightlyLoad -->|"ExecIngestEcom"| p_PL_Ingest_Ecom_Orders
+    p_PL_Master_NightlyLoad -->|"ExecRefreshInventory"| p_PL_Refresh_Inventory
+    p_PL_Master_NightlyLoad -->|"ExecBuildDimensions"| p_PL_Build_Dimensions
+    p_PL_Master_NightlyLoad -->|"ExecBuildFacts"| p_PL_Build_Sales_Facts
+    classDef missing fill:#fff4f4,stroke:#c62828,stroke-dasharray:4 3

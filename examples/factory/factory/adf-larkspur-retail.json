@@ -1,0 +1,27 @@
+{
+    "name": "adf-larkspur-retail",
+    "location": "westus2",
+    "properties": {
+        "globalParameters": {
+            "Environment": {
+                "type": "String",
+                "value": "dev"
+            },
+            "AlertWebhookUrl": {
+                "type": "String",
+                "value": "https://alerts.larkspur-retail.example/hooks/adf"
+            },
+            "DefaultStoreGroup": {
+                "type": "String",
+                "value": "all"
+            },
+            "LakeAccount": {
+                "type": "String",
+                "value": "larkspurlake"
+            }
+        }
+    },
+    "identity": {
+        "type": "SystemAssigned"
+    }
+}

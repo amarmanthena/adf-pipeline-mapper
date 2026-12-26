@@ -1,0 +1,23 @@
+{
+    "name": "DS_Rest_Customers",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "LS_Rest_Shopfront",
+            "type": "LinkedServiceReference"
+        },
+        "parameters": {
+            "Since": {
+                "type": "string"
+            }
+        },
+        "annotations": [],
+        "type": "RestResource",
+        "typeProperties": {
+            "relativeUrl": {
+                "value": "customers?updated_since=@{dataset().Since}",
+                "type": "Expression"
+            }
+        },
+        "schema": []
+    }
+}

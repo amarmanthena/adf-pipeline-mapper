@@ -1,0 +1,26 @@
+{
+    "name": "DS_Adls_RawFolder",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "LS_Adls_Lake",
+            "type": "LinkedServiceReference"
+        },
+        "parameters": {
+            "FolderPath": {
+                "type": "string"
+            }
+        },
+        "annotations": [],
+        "type": "Binary",
+        "typeProperties": {
+            "location": {
+                "type": "AzureBlobFSLocation",
+                "folderPath": {
+                    "value": "@dataset().FolderPath",
+                    "type": "Expression"
+                },
+                "fileSystem": "raw"
+            }
+        }
+    }
+}

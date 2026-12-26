@@ -1,0 +1,224 @@
+{
+    "name": "PL_Build_Sales_Facts",
+    "properties": {
+        "description": "Loads dw.FactSales (full or incremental) and publishes the day's facts to the curated zone.",
+        "activities": [
+            {
+                "name": "IfFullReload",
+                "type": "IfCondition",
+                "dependsOn": [],
+                "userProperties": [],
+                "typeProperties": {
+                    "expression": {
+                        "value": "@equals(pipeline().parameters.ReloadMode, 'full')",
+                        "type": "Expression"
+                    },
+                    "ifTrueActivities": [
+                        {
+                            "name": "TruncateFactSales",
+                            "type": "Script",
+                            "dependsOn": [],
+                            "policy": {
+                                "timeout": "0.02:00:00",
+                                "retry": 1,
+                                "retryIntervalInSeconds": 60,
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "userProperties": [],
+                            "linkedServiceName": {
+                                "referenceName": "LS_AzureSql_DW",
+                                "type": "LinkedServiceReference"
+                            },
+                            "typeProperties": {
+                                "scripts": [
+                                    {
+                                        "type": "NonQuery",
+                                        "text": "TRUNCATE TABLE dw.FactSales;"
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "name": "LoadFactFull",
+                            "type": "SqlServerStoredProcedure",
+                            "dependsOn": [
+                                {
+                                    "activity": "TruncateFactSales",
+                                    "dependencyConditions": [
+                                        "Succeeded"
+                                    ]
+                                }
+                            ],
+                            "policy": {
+                                "timeout": "0.02:00:00",
+                                "retry": 1,
+                                "retryIntervalInSeconds": 60,
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "userProperties": [],
+                            "linkedServiceName": {
+                                "referenceName": "LS_AzureSql_DW",
+                                "type": "LinkedServiceReference"
+                            },
+                            "typeProperties": {
+                                "storedProcedureName": "[dw].[usp_Load_FactSales_Full]"
+                            }
+                        }
+                    ],
+                    "ifFalseActivities": [
+                        {
+                            "name": "LoadFactIncremental",
+                            "type": "SqlServerStoredProcedure",
+                            "dependsOn": [],
+                            "policy": {
+                                "timeout": "0.02:00:00",
+                                "retry": 1,
+                                "retryIntervalInSeconds": 60,
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "userProperties": [],
+                            "linkedServiceName": {
+                                "referenceName": "LS_AzureSql_DW",
+                                "type": "LinkedServiceReference"
+                            },
+                            "typeProperties": {
+                                "storedProcedureName": "[dw].[usp_Load_FactSales_Incremental]",
+                                "storedProcedureParameters": {
+                                    "LoadDate": {
+                                        "value": {
+                                            "value": "@pipeline().parameters.LoadDate",
+                                            "type": "Expression"
+                                        },
+                                        "type": "String"
+                                    }
+                                }
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "name": "CopyFactsToCurated",
+                "type": "Copy",
+                "dependsOn": [
+                    {
+                        "activity": "IfFullReload",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    },
+                    {
+                        "activity": "WaitForDims",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.02:00:00",
+                    "retry": 1,
+                    "retryIntervalInSeconds": 60,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "inputs": [
+                    {
+                        "referenceName": "DS_AzureSql_Table",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "SchemaName": "dw",
+                            "TableName": "FactSales"
+                        }
+                    }
+                ],
+                "outputs": [
+                    {
+                        "referenceName": "DS_Adls_Parquet",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "Container": "curated",
+                            "FolderPath": {
+                                "value": "@concat('sales/fact_sales/', pipeline().parameters.LoadDate)",
+                                "type": "Expression"
+                            }
+                        }
+                    }
+                ],
+                "typeProperties": {
+                    "source": {
+                        "type": "AzureSqlSource",
+                        "sqlReaderQuery": {
+                            "value": "SELECT f.SaleDate, f.StoreKey, f.ProductKey, f.CustomerKey, f.Quantity, f.NetAmount FROM dw.FactSales f JOIN dw.DimStore s ON s.StoreKey = f.StoreKey WHERE f.SaleDate = '@{pipeline().parameters.LoadDate}'",
+                            "type": "Expression"
+                        },
+                        "queryTimeout": "02:00:00"
+                    },
+                    "sink": {
+                        "type": "ParquetSink",
+                        "storeSettings": {
+                            "type": "AzureBlobFSWriteSettings"
+                        }
+                    },
+                    "enableStaging": false
+                }
+            },
+            {
+                "name": "LogFactRows",
+                "type": "SqlServerStoredProcedure",
+                "dependsOn": [
+                    {
+                        "activity": "CopyFactsToCurated",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.02:00:00",
+                    "retry": 1,
+                    "retryIntervalInSeconds": 60,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "linkedServiceName": {
+                    "referenceName": "LS_AzureSql_DW",
+                    "type": "LinkedServiceReference"
+                },
+                "typeProperties": {
+                    "storedProcedureName": "[etl].[usp_LogStep]",
+                    "storedProcedureParameters": {
+                        "Step": {
+                            "value": "fact-sales",
+                            "type": "String"
+                        },
+                        "Detail": {
+                            "value": {
+                                "value": "@string(activity('LoadFactIncremental').output)",
+                                "type": "Expression"
+                            },
+                            "type": "String"
+                        }
+                    }
+                }
+            }
+        ],
+        "parameters": {
+            "LoadDate": {
+                "type": "string"
+            },
+            "ReloadMode": {
+                "type": "string",
+                "defaultValue": "incremental"
+            }
+        },
+        "folder": {
+            "name": "Warehouse"
+        },
+        "annotations": []
+    }
+}

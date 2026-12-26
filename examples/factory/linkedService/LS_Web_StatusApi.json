@@ -1,0 +1,11 @@
+{
+    "name": "LS_Web_StatusApi",
+    "properties": {
+        "type": "HttpServer",
+        "annotations": [],
+        "typeProperties": {
+            "url": "https://wms-status.larkspur-retail.example/",
+            "authenticationType": "Anonymous"
+        }
+    }
+}

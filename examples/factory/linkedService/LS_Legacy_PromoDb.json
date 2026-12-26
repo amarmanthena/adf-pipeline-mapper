@@ -1,0 +1,15 @@
+{
+    "name": "LS_Legacy_PromoDb",
+    "properties": {
+        "type": "SqlServer",
+        "annotations": [],
+        "description": "Old promotions database, kept until the promo feed moves to the lake.",
+        "typeProperties": {
+            "connectionString": "Data Source=promo-sql.larkspur.local;Initial Catalog=Promo;User ID=promo_etl;Password=example-not-a-real-password;"
+        },
+        "connectVia": {
+            "referenceName": "ir-selfhosted-wms",
+            "type": "IntegrationRuntimeReference"
+        }
+    }
+}

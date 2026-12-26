@@ -1,0 +1,129 @@
+{
+    "name": "PL_Customer_Sync",
+    "properties": {
+        "description": "Hourly: pulls changed customers from the shop API, then merges them.",
+        "activities": [
+            {
+                "name": "CopyChangedCustomers",
+                "type": "Copy",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.02:00:00",
+                    "retry": 1,
+                    "retryIntervalInSeconds": 60,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "inputs": [
+                    {
+                        "referenceName": "DS_Rest_Customers",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "Since": {
+                                "value": "@addHours(pipeline().TriggerTime, -1)",
+                                "type": "Expression"
+                            }
+                        }
+                    }
+                ],
+                "outputs": [
+                    {
+                        "referenceName": "DS_AzureSql_Table",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "SchemaName": "stg",
+                            "TableName": "CustomerChanges"
+                        }
+                    }
+                ],
+                "typeProperties": {
+                    "source": {
+                        "type": "RestSource",
+                        "httpRequestTimeout": "00:01:40"
+                    },
+                    "sink": {
+                        "type": "AzureSqlSink",
+                        "writeBehavior": "upsert",
+                        "upsertSettings": {
+                            "useTempDB": true,
+                            "keys": [
+                                "CustomerId"
+                            ]
+                        }
+                    },
+                    "enableStaging": false
+                }
+            },
+            {
+                "name": "ExecMergeCustomers",
+                "type": "ExecutePipeline",
+                "dependsOn": [
+                    {
+                        "activity": "CopyChangedCustomers",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "userProperties": [],
+                "typeProperties": {
+                    "pipeline": {
+                        "referenceName": "PL_Customer_Merge",
+                        "type": "PipelineReference"
+                    },
+                    "waitOnCompletion": false,
+                    "parameters": {
+                        "Attempt": {
+                            "value": "@pipeline().parameters.Attempt",
+                            "type": "Expression"
+                        }
+                    }
+                }
+            },
+            {
+                "name": "LogSyncDone",
+                "type": "SqlServerStoredProcedure",
+                "dependsOn": [
+                    {
+                        "activity": "ExecMergeCustomers",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.02:00:00",
+                    "retry": 1,
+                    "retryIntervalInSeconds": 60,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "linkedServiceName": {
+                    "referenceName": "LS_AzureSql_DW",
+                    "type": "LinkedServiceReference"
+                },
+                "typeProperties": {
+                    "storedProcedureName": "[etl].[usp_LogStep]",
+                    "storedProcedureParameters": {
+                        "Step": {
+                            "value": "customer-sync",
+                            "type": "String"
+                        }
+                    }
+                }
+            }
+        ],
+        "parameters": {
+            "Attempt": {
+                "type": "int",
+                "defaultValue": 1
+            }
+        },
+        "folder": {
+            "name": "Customers"
+        },
+        "annotations": []
+    }
+}

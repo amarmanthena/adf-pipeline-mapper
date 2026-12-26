@@ -1,0 +1,16 @@
+{
+    "name": "DS_AzureSql_Config",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "LS_AzureSql_DW",
+            "type": "LinkedServiceReference"
+        },
+        "annotations": [],
+        "type": "AzureSqlTable",
+        "schema": [],
+        "typeProperties": {
+            "schema": "config",
+            "table": "StoreList"
+        }
+    }
+}

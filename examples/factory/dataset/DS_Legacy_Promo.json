@@ -1,0 +1,16 @@
+{
+    "name": "DS_Legacy_Promo",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "LS_Legacy_PromoDb",
+            "type": "LinkedServiceReference"
+        },
+        "annotations": [],
+        "type": "SqlServerTable",
+        "schema": [],
+        "typeProperties": {
+            "schema": "dbo",
+            "table": "PromoCalendar"
+        }
+    }
+}

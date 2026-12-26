@@ -1,0 +1,37 @@
+{
+    "name": "DS_Sftp_PosFile",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "LS_Sftp_Stores",
+            "type": "LinkedServiceReference"
+        },
+        "parameters": {
+            "StoreId": {
+                "type": "string"
+            },
+            "LoadDate": {
+                "type": "string"
+            }
+        },
+        "annotations": [],
+        "type": "DelimitedText",
+        "typeProperties": {
+            "location": {
+                "type": "SftpLocation",
+                "folderPath": {
+                    "value": "@concat('pos/', dataset().StoreId)",
+                    "type": "Expression"
+                },
+                "fileName": {
+                    "value": "sales_@{dataset().LoadDate}.csv",
+                    "type": "Expression"
+                }
+            },
+            "columnDelimiter": ",",
+            "escapeChar": "\\",
+            "firstRowAsHeader": true,
+            "quoteChar": "\""
+        },
+        "schema": []
+    }
+}

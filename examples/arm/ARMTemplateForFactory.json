@@ -1,0 +1,2469 @@
+{
+    "$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "factoryName": {
+            "type": "string",
+            "defaultValue": "adf-larkspur-retail"
+        },
+        "LS_AzureSql_DW_connectionString": {
+            "type": "secureString"
+        },
+        "LS_Legacy_PromoDb_connectionString": {
+            "type": "secureString"
+        },
+        "LS_OnPrem_WMS_connectionString": {
+            "type": "secureString"
+        },
+        "LS_OnPrem_WMS_password": {
+            "type": "secureString"
+        },
+        "LS_Rest_Shopfront_x_api_key": {
+            "type": "secureString"
+        }
+    },
+    "variables": {
+        "factoryId": "[concat('Microsoft.DataFactory/factories/', parameters('factoryName'))]"
+    },
+    "resources": [
+        {
+            "name": "[parameters('factoryName')]",
+            "type": "Microsoft.DataFactory/factories",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "globalParameters": {
+                    "Environment": {
+                        "type": "String",
+                        "value": "dev"
+                    },
+                    "AlertWebhookUrl": {
+                        "type": "String",
+                        "value": "https://alerts.larkspur-retail.example/hooks/adf"
+                    },
+                    "DefaultStoreGroup": {
+                        "type": "String",
+                        "value": "all"
+                    },
+                    "LakeAccount": {
+                        "type": "String",
+                        "value": "larkspurlake"
+                    }
+                }
+            },
+            "location": "westus2",
+            "identity": {
+                "type": "SystemAssigned"
+            }
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/ir-selfhosted-wms')]",
+            "type": "Microsoft.DataFactory/factories/integrationRuntimes",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "type": "SelfHosted",
+                "description": "Runs on the warehouse network to reach the on-premises WMS database."
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/LS_Adls_Lake')]",
+            "type": "Microsoft.DataFactory/factories/linkedServices",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "type": "AzureBlobFS",
+                "annotations": [],
+                "typeProperties": {
+                    "url": "https://larkspurlake.dfs.core.windows.net/"
+                },
+                "connectVia": {
+                    "referenceName": "AutoResolveIntegrationRuntime",
+                    "type": "IntegrationRuntimeReference"
+                }
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/LS_AzureSql_DW')]",
+            "type": "Microsoft.DataFactory/factories/linkedServices",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "type": "AzureSqlDatabase",
+                "annotations": [],
+                "typeProperties": {
+                    "connectionString": "[parameters('LS_AzureSql_DW_connectionString')]"
+                },
+                "connectVia": {
+                    "referenceName": "AutoResolveIntegrationRuntime",
+                    "type": "IntegrationRuntimeReference"
+                }
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/LS_KeyVault')]",
+            "type": "Microsoft.DataFactory/factories/linkedServices",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "type": "AzureKeyVault",
+                "annotations": [],
+                "typeProperties": {
+                    "baseUrl": "https://kv-larkspur-dev.vault.azure.net/"
+                }
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/LS_Legacy_PromoDb')]",
+            "type": "Microsoft.DataFactory/factories/linkedServices",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "type": "SqlServer",
+                "annotations": [],
+                "description": "Old promotions database, kept until the promo feed moves to the lake.",
+                "typeProperties": {
+                    "connectionString": "[parameters('LS_Legacy_PromoDb_connectionString')]"
+                },
+                "connectVia": {
+                    "referenceName": "ir-selfhosted-wms",
+                    "type": "IntegrationRuntimeReference"
+                }
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/LS_OnPrem_WMS')]",
+            "type": "Microsoft.DataFactory/factories/linkedServices",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "type": "SqlServer",
+                "annotations": [],
+                "typeProperties": {
+                    "connectionString": "[parameters('LS_OnPrem_WMS_connectionString')]",
+                    "userName": "adf_reader",
+                    "password": {
+                        "type": "SecureString",
+                        "value": "[parameters('LS_OnPrem_WMS_password')]"
+                    }
+                },
+                "connectVia": {
+                    "referenceName": "ir-selfhosted-wms",
+                    "type": "IntegrationRuntimeReference"
+                }
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/LS_Rest_Shopfront')]",
+            "type": "Microsoft.DataFactory/factories/linkedServices",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "type": "RestService",
+                "annotations": [],
+                "typeProperties": {
+                    "url": "https://api.shopfront.example/v2/",
+                    "enableServerCertificateValidation": true,
+                    "authenticationType": "Anonymous",
+                    "authHeaders": {
+                        "x-api-key": {
+                            "type": "SecureString",
+                            "value": "[parameters('LS_Rest_Shopfront_x_api_key')]"
+                        }
+                    }
+                },
+                "connectVia": {
+                    "referenceName": "AutoResolveIntegrationRuntime",
+                    "type": "IntegrationRuntimeReference"
+                }
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/LS_Sftp_Finance')]",
+            "type": "Microsoft.DataFactory/factories/linkedServices",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "type": "Sftp",
+                "annotations": [],
+                "typeProperties": {
+                    "host": "sftp.finance-partner.example",
+                    "port": 22,
+                    "skipHostKeyValidation": true,
+                    "authenticationType": "Basic",
+                    "userName": "larkspur_out",
+                    "password": {
+                        "type": "AzureKeyVaultSecret",
+                        "store": {
+                            "referenceName": "LS_KeyVault",
+                            "type": "LinkedServiceReference"
+                        },
+                        "secretName": "sftp-finance-password"
+                    }
+                },
+                "connectVia": {
+                    "referenceName": "AutoResolveIntegrationRuntime",
+                    "type": "IntegrationRuntimeReference"
+                }
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/LS_Sftp_Stores')]",
+            "type": "Microsoft.DataFactory/factories/linkedServices",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "type": "Sftp",
+                "annotations": [],
+                "typeProperties": {
+                    "host": "sftp.stores.larkspur-retail.example",
+                    "port": 22,
+                    "skipHostKeyValidation": false,
+                    "authenticationType": "Basic",
+                    "userName": "adf_pos",
+                    "password": {
+                        "type": "AzureKeyVaultSecret",
+                        "store": {
+                            "referenceName": "LS_KeyVault",
+                            "type": "LinkedServiceReference"
+                        },
+                        "secretName": "sftp-stores-password"
+                    }
+                },
+                "connectVia": {
+                    "referenceName": "AutoResolveIntegrationRuntime",
+                    "type": "IntegrationRuntimeReference"
+                }
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/LS_Web_StatusApi')]",
+            "type": "Microsoft.DataFactory/factories/linkedServices",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "type": "HttpServer",
+                "annotations": [],
+                "typeProperties": {
+                    "url": "https://wms-status.larkspur-retail.example/",
+                    "authenticationType": "Anonymous"
+                }
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Adls_Parquet')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_Adls_Lake",
+                    "type": "LinkedServiceReference"
+                },
+                "parameters": {
+                    "Container": {
+                        "type": "string",
+                        "defaultValue": "raw"
+                    },
+                    "FolderPath": {
+                        "type": "string"
+                    }
+                },
+                "annotations": [],
+                "type": "Parquet",
+                "typeProperties": {
+                    "location": {
+                        "type": "AzureBlobFSLocation",
+                        "folderPath": {
+                            "value": "@dataset().FolderPath",
+                            "type": "Expression"
+                        },
+                        "fileSystem": {
+                            "value": "@dataset().Container",
+                            "type": "Expression"
+                        }
+                    },
+                    "compressionCodec": "snappy"
+                },
+                "schema": []
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Adls_RawFolder')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_Adls_Lake",
+                    "type": "LinkedServiceReference"
+                },
+                "parameters": {
+                    "FolderPath": {
+                        "type": "string"
+                    }
+                },
+                "annotations": [],
+                "type": "Binary",
+                "typeProperties": {
+                    "location": {
+                        "type": "AzureBlobFSLocation",
+                        "folderPath": {
+                            "value": "@dataset().FolderPath",
+                            "type": "Expression"
+                        },
+                        "fileSystem": "raw"
+                    }
+                }
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_AzureSql_Config')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_AzureSql_DW",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "AzureSqlTable",
+                "schema": [],
+                "typeProperties": {
+                    "schema": "config",
+                    "table": "StoreList"
+                }
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_AzureSql_Table')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_AzureSql_DW",
+                    "type": "LinkedServiceReference"
+                },
+                "parameters": {
+                    "SchemaName": {
+                        "type": "string"
+                    },
+                    "TableName": {
+                        "type": "string"
+                    }
+                },
+                "annotations": [],
+                "type": "AzureSqlTable",
+                "schema": [],
+                "typeProperties": {
+                    "schema": {
+                        "value": "@dataset().SchemaName",
+                        "type": "Expression"
+                    },
+                    "table": {
+                        "value": "@dataset().TableName",
+                        "type": "Expression"
+                    }
+                }
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Legacy_Promo')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_Legacy_PromoDb",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "SqlServerTable",
+                "schema": [],
+                "typeProperties": {
+                    "schema": "dbo",
+                    "table": "PromoCalendar"
+                }
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_OnPrem_WMS_Query')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_OnPrem_WMS",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "SqlServerTable",
+                "schema": [],
+                "typeProperties": {}
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Rest_Customers')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_Rest_Shopfront",
+                    "type": "LinkedServiceReference"
+                },
+                "parameters": {
+                    "Since": {
+                        "type": "string"
+                    }
+                },
+                "annotations": [],
+                "type": "RestResource",
+                "typeProperties": {
+                    "relativeUrl": {
+                        "value": "customers?updated_since=@{dataset().Since}",
+                        "type": "Expression"
+                    }
+                },
+                "schema": []
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Rest_EcomOrders')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_Rest_Shopfront",
+                    "type": "LinkedServiceReference"
+                },
+                "parameters": {
+                    "Since": {
+                        "type": "string"
+                    }
+                },
+                "annotations": [],
+                "type": "RestResource",
+                "typeProperties": {
+                    "relativeUrl": {
+                        "value": "orders?updated_since=@{dataset().Since}",
+                        "type": "Expression"
+                    }
+                },
+                "schema": []
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Sftp_FinanceExport')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_Sftp_Finance",
+                    "type": "LinkedServiceReference"
+                },
+                "parameters": {
+                    "FileName": {
+                        "type": "string"
+                    }
+                },
+                "annotations": [],
+                "type": "DelimitedText",
+                "typeProperties": {
+                    "location": {
+                        "type": "SftpLocation",
+                        "folderPath": "outbound/sales",
+                        "fileName": {
+                            "value": "@dataset().FileName",
+                            "type": "Expression"
+                        }
+                    },
+                    "columnDelimiter": "|",
+                    "firstRowAsHeader": true
+                },
+                "schema": []
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Sftp_PosFile')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_Sftp_Stores",
+                    "type": "LinkedServiceReference"
+                },
+                "parameters": {
+                    "StoreId": {
+                        "type": "string"
+                    },
+                    "LoadDate": {
+                        "type": "string"
+                    }
+                },
+                "annotations": [],
+                "type": "DelimitedText",
+                "typeProperties": {
+                    "location": {
+                        "type": "SftpLocation",
+                        "folderPath": {
+                            "value": "@concat('pos/', dataset().StoreId)",
+                            "type": "Expression"
+                        },
+                        "fileName": {
+                            "value": "sales_@{dataset().LoadDate}.csv",
+                            "type": "Expression"
+                        }
+                    },
+                    "columnDelimiter": ",",
+                    "escapeChar": "\\",
+                    "firstRowAsHeader": true,
+                    "quoteChar": "\""
+                },
+                "schema": []
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DF_Clean_Ecom_Orders')]",
+            "type": "Microsoft.DataFactory/factories/dataflows",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "type": "MappingDataFlow",
+                "folder": {
+                    "name": "Ingest"
+                },
+                "description": "Dedupes web orders by order id and casts the API's strings to typed columns.",
+                "typeProperties": {
+                    "sources": [
+                        {
+                            "dataset": {
+                                "referenceName": "DS_Adls_Parquet",
+                                "type": "DatasetReference"
+                            },
+                            "name": "srcOrders"
+                        }
+                    ],
+                    "sinks": [
+                        {
+                            "dataset": {
+                                "referenceName": "DS_AzureSql_Table",
+                                "type": "DatasetReference"
+                            },
+                            "name": "sinkStgOrders"
+                        }
+                    ],
+                    "transformations": [
+                        {
+                            "name": "dedupeByOrderId"
+                        },
+                        {
+                            "name": "castTypes"
+                        },
+                        {
+                            "name": "dropTestOrders"
+                        }
+                    ],
+                    "scriptLines": [
+                        "source(allowSchemaDrift: true, validateSchema: false, format: 'parquet') ~> srcOrders",
+                        "srcOrders aggregate(groupBy(order_id), each(match(true()), $$ = last($$))) ~> dedupeByOrderId",
+                        "dedupeByOrderId derive(order_ts = toTimestamp(order_ts), total = toDecimal(total, 12, 2)) ~> castTypes",
+                        "castTypes filter(!startsWith(email, 'test+')) ~> dropTestOrders",
+                        "dropTestOrders sink(allowSchemaDrift: true, validateSchema: false, deletable: false, insertable: true, updateable: false, upsertable: false, truncate: true) ~> sinkStgOrders"
+                    ]
+                }
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DF_Dim_Customer')]",
+            "type": "Microsoft.DataFactory/factories/dataflows",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "type": "MappingDataFlow",
+                "folder": {
+                    "name": "Warehouse"
+                },
+                "description": "Matches store and web customers by email and keeps history in dw.DimCustomer (type 2).",
+                "typeProperties": {
+                    "sources": [
+                        {
+                            "dataset": {
+                                "referenceName": "DS_AzureSql_Table",
+                                "type": "DatasetReference"
+                            },
+                            "name": "srcEcom"
+                        },
+                        {
+                            "dataset": {
+                                "referenceName": "DS_AzureSql_Table",
+                                "type": "DatasetReference"
+                            },
+                            "name": "srcPos"
+                        },
+                        {
+                            "dataset": {
+                                "referenceName": "DS_AzureSql_Table",
+                                "type": "DatasetReference"
+                            },
+                            "name": "srcCurrentDim"
+                        }
+                    ],
+                    "sinks": [
+                        {
+                            "dataset": {
+                                "referenceName": "DS_AzureSql_Table",
+                                "type": "DatasetReference"
+                            },
+                            "name": "sinkDimCustomer"
+                        }
+                    ],
+                    "transformations": [
+                        {
+                            "name": "unionCustomers"
+                        },
+                        {
+                            "name": "matchByEmail"
+                        },
+                        {
+                            "name": "scd2Rows"
+                        }
+                    ],
+                    "scriptLines": [
+                        "srcEcom, srcPos union(byName: true) ~> unionCustomers",
+                        "unionCustomers, srcCurrentDim join(email == dim_email, joinType: 'left') ~> matchByEmail",
+                        "matchByEmail alterRow(upsertIf(true())) ~> scd2Rows",
+                        "scd2Rows sink(upsertable: true, keys: ['customer_key']) ~> sinkDimCustomer"
+                    ]
+                }
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/PL_Archive_Raw_Files')]",
+            "type": "Microsoft.DataFactory/factories/pipelines",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "description": "Moves POS files older than 90 days from the raw zone to the archive.",
+                "activities": [
+                    {
+                        "name": "ListRawFiles",
+                        "type": "GetMetadata",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.02:00:00",
+                            "retry": 1,
+                            "retryIntervalInSeconds": 60,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "typeProperties": {
+                            "dataset": {
+                                "referenceName": "DS_Adls_RawFolder",
+                                "type": "DatasetReference",
+                                "parameters": {
+                                    "FolderPath": "pos"
+                                }
+                            },
+                            "fieldList": [
+                                "childItems"
+                            ],
+                            "storeSettings": {
+                                "type": "AzureBlobFSReadSettings",
+                                "recursive": true
+                            }
+                        }
+                    },
+                    {
+                        "name": "FilterOldFiles",
+                        "type": "Filter",
+                        "dependsOn": [
+                            {
+                                "activity": "ListRawFiles",
+                                "dependencyConditions": [
+                                    "Succeeded"
+                                ]
+                            }
+                        ],
+                        "userProperties": [],
+                        "typeProperties": {
+                            "items": {
+                                "value": "@activity('ListRawFiles').output.childItems",
+                                "type": "Expression"
+                            },
+                            "condition": {
+                                "value": "@less(item().lastModified, addDays(utcNow(), -90))",
+                                "type": "Expression"
+                            }
+                        }
+                    },
+                    {
+                        "name": "ForEachOldFile",
+                        "type": "ForEach",
+                        "dependsOn": [
+                            {
+                                "activity": "FilterOldFiles",
+                                "dependencyConditions": [
+                                    "Succeeded"
+                                ]
+                            }
+                        ],
+                        "userProperties": [],
+                        "typeProperties": {
+                            "items": {
+                                "value": "@activity('FilterOldFiles').output.Value",
+                                "type": "Expression"
+                            },
+                            "isSequential": true,
+                            "activities": [
+                                {
+                                    "name": "CopyToArchive",
+                                    "type": "Copy",
+                                    "dependsOn": [],
+                                    "policy": {
+                                        "timeout": "0.02:00:00",
+                                        "retry": 1,
+                                        "retryIntervalInSeconds": 60,
+                                        "secureOutput": false,
+                                        "secureInput": false
+                                    },
+                                    "userProperties": [],
+                                    "inputs": [
+                                        {
+                                            "referenceName": "DS_Adls_RawFolder",
+                                            "type": "DatasetReference",
+                                            "parameters": {
+                                                "FolderPath": {
+                                                    "value": "@concat('pos/', item().name)",
+                                                    "type": "Expression"
+                                                }
+                                            }
+                                        }
+                                    ],
+                                    "outputs": [
+                                        {
+                                            "referenceName": "DS_Adls_Archive",
+                                            "type": "DatasetReference",
+                                            "parameters": {
+                                                "FolderPath": {
+                                                    "value": "@concat('archive/pos/', item().name)",
+                                                    "type": "Expression"
+                                                }
+                                            }
+                                        }
+                                    ],
+                                    "typeProperties": {
+                                        "source": {
+                                            "type": "BinarySource",
+                                            "storeSettings": {
+                                                "type": "AzureBlobFSReadSettings"
+                                            }
+                                        },
+                                        "sink": {
+                                            "type": "BinarySink",
+                                            "storeSettings": {
+                                                "type": "AzureBlobFSWriteSettings"
+                                            }
+                                        }
+                                    }
+                                },
+                                {
+                                    "name": "DeleteOriginal",
+                                    "type": "Delete",
+                                    "dependsOn": [
+                                        {
+                                            "activity": "CopyToArchive",
+                                            "dependencyConditions": [
+                                                "Succeeded"
+                                            ]
+                                        }
+                                    ],
+                                    "policy": {
+                                        "timeout": "0.02:00:00",
+                                        "retry": 1,
+                                        "retryIntervalInSeconds": 60,
+                                        "secureOutput": false,
+                                        "secureInput": false
+                                    },
+                                    "userProperties": [],
+                                    "typeProperties": {
+                                        "dataset": {
+                                            "referenceName": "DS_Adls_RawFolder",
+                                            "type": "DatasetReference",
+                                            "parameters": {
+                                                "FolderPath": {
+                                                    "value": "@concat('pos/', item().name)",
+                                                    "type": "Expression"
+                                                }
+                                            }
+                                        },
+                                        "enableLogging": false,
+                                        "storeSettings": {
+                                            "type": "AzureBlobFSReadSettings",
+                                            "recursive": true
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ],
+                "folder": {
+                    "name": "Maintenance"
+                },
+                "annotations": []
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/PL_Build_Dimensions')]",
+            "type": "Microsoft.DataFactory/factories/pipelines",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "description": "Builds customer, product and store dimensions in the warehouse.",
+                "activities": [
+                    {
+                        "name": "LoadDimCustomer",
+                        "type": "ExecuteDataFlow",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.02:00:00",
+                            "retry": 1,
+                            "retryIntervalInSeconds": 60,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "typeProperties": {
+                            "dataflow": {
+                                "referenceName": "DF_Dim_Customer",
+                                "type": "DataFlowReference",
+                                "parameters": {},
+                                "datasetParameters": {
+                                    "srcEcom": {
+                                        "SchemaName": "stg",
+                                        "TableName": "EcomOrders"
+                                    },
+                                    "srcPos": {
+                                        "SchemaName": "stg",
+                                        "TableName": "PosSales"
+                                    },
+                                    "srcCurrentDim": {
+                                        "SchemaName": "dw",
+                                        "TableName": "DimCustomer"
+                                    },
+                                    "sinkDimCustomer": {
+                                        "SchemaName": "dw",
+                                        "TableName": "DimCustomer"
+                                    }
+                                }
+                            },
+                            "compute": {
+                                "coreCount": 32,
+                                "computeType": "MemoryOptimized"
+                            },
+                            "traceLevel": "Fine"
+                        }
+                    },
+                    {
+                        "name": "LoadDimProduct",
+                        "type": "SqlServerStoredProcedure",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.02:00:00",
+                            "retry": 1,
+                            "retryIntervalInSeconds": 60,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "linkedServiceName": {
+                            "referenceName": "LS_AzureSql_DW",
+                            "type": "LinkedServiceReference"
+                        },
+                        "typeProperties": {
+                            "storedProcedureName": "[[dw].[usp_Load_DimProduct]"
+                        }
+                    },
+                    {
+                        "name": "MergeDimStore",
+                        "type": "Script",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.02:00:00",
+                            "retry": 1,
+                            "retryIntervalInSeconds": 60,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "linkedServiceName": {
+                            "referenceName": "LS_AzureSql_DW",
+                            "type": "LinkedServiceReference"
+                        },
+                        "typeProperties": {
+                            "scripts": [
+                                {
+                                    "type": "NonQuery",
+                                    "text": "MERGE dw.DimStore AS t USING stg.StoreMaster AS s ON t.StoreId = s.StoreId WHEN MATCHED THEN UPDATE SET t.StoreName = s.StoreName, t.Region = s.Region WHEN NOT MATCHED THEN INSERT (StoreId, StoreName, Region) VALUES (s.StoreId, s.StoreName, s.Region);"
+                                }
+                            ],
+                            "scriptBlockExecutionTimeout": "02:00:00"
+                        }
+                    },
+                    {
+                        "name": "CheckEnvironment",
+                        "type": "Switch",
+                        "dependsOn": [
+                            {
+                                "activity": "LoadDimCustomer",
+                                "dependencyConditions": [
+                                    "Succeeded"
+                                ]
+                            },
+                            {
+                                "activity": "LoadDimProduct",
+                                "dependencyConditions": [
+                                    "Succeeded"
+                                ]
+                            },
+                            {
+                                "activity": "MergeDimStore",
+                                "dependencyConditions": [
+                                    "Succeeded"
+                                ]
+                            }
+                        ],
+                        "userProperties": [],
+                        "typeProperties": {
+                            "on": {
+                                "value": "@pipeline().globalParameters.Environment",
+                                "type": "Expression"
+                            },
+                            "cases": [
+                                {
+                                    "value": "prod",
+                                    "activities": [
+                                        {
+                                            "name": "RefreshDimStats",
+                                            "type": "Script",
+                                            "dependsOn": [],
+                                            "policy": {
+                                                "timeout": "0.02:00:00",
+                                                "retry": 1,
+                                                "retryIntervalInSeconds": 60,
+                                                "secureOutput": false,
+                                                "secureInput": false
+                                            },
+                                            "userProperties": [],
+                                            "linkedServiceName": {
+                                                "referenceName": "LS_AzureSql_DW",
+                                                "type": "LinkedServiceReference"
+                                            },
+                                            "typeProperties": {
+                                                "scripts": [
+                                                    {
+                                                        "type": "NonQuery",
+                                                        "text": "UPDATE STATISTICS dw.DimCustomer; UPDATE STATISTICS dw.DimStore;"
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    ]
+                                }
+                            ],
+                            "defaultActivities": [
+                                {
+                                    "name": "SkipStatsOutsideProd",
+                                    "type": "Wait",
+                                    "dependsOn": [],
+                                    "userProperties": [],
+                                    "typeProperties": {
+                                        "waitTimeInSeconds": 1
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ],
+                "folder": {
+                    "name": "Warehouse"
+                },
+                "annotations": []
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/PL_Build_Sales_Facts')]",
+            "type": "Microsoft.DataFactory/factories/pipelines",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "description": "Loads dw.FactSales (full or incremental) and publishes the day's facts to the curated zone.",
+                "activities": [
+                    {
+                        "name": "IfFullReload",
+                        "type": "IfCondition",
+                        "dependsOn": [],
+                        "userProperties": [],
+                        "typeProperties": {
+                            "expression": {
+                                "value": "@equals(pipeline().parameters.ReloadMode, 'full')",
+                                "type": "Expression"
+                            },
+                            "ifTrueActivities": [
+                                {
+                                    "name": "TruncateFactSales",
+                                    "type": "Script",
+                                    "dependsOn": [],
+                                    "policy": {
+                                        "timeout": "0.02:00:00",
+                                        "retry": 1,
+                                        "retryIntervalInSeconds": 60,
+                                        "secureOutput": false,
+                                        "secureInput": false
+                                    },
+                                    "userProperties": [],
+                                    "linkedServiceName": {
+                                        "referenceName": "LS_AzureSql_DW",
+                                        "type": "LinkedServiceReference"
+                                    },
+                                    "typeProperties": {
+                                        "scripts": [
+                                            {
+                                                "type": "NonQuery",
+                                                "text": "TRUNCATE TABLE dw.FactSales;"
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "name": "LoadFactFull",
+                                    "type": "SqlServerStoredProcedure",
+                                    "dependsOn": [
+                                        {
+                                            "activity": "TruncateFactSales",
+                                            "dependencyConditions": [
+                                                "Succeeded"
+                                            ]
+                                        }
+                                    ],
+                                    "policy": {
+                                        "timeout": "0.02:00:00",
+                                        "retry": 1,
+                                        "retryIntervalInSeconds": 60,
+                                        "secureOutput": false,
+                                        "secureInput": false
+                                    },
+                                    "userProperties": [],
+                                    "linkedServiceName": {
+                                        "referenceName": "LS_AzureSql_DW",
+                                        "type": "LinkedServiceReference"
+                                    },
+                                    "typeProperties": {
+                                        "storedProcedureName": "[[dw].[usp_Load_FactSales_Full]"
+                                    }
+                                }
+                            ],
+                            "ifFalseActivities": [
+                                {
+                                    "name": "LoadFactIncremental",
+                                    "type": "SqlServerStoredProcedure",
+                                    "dependsOn": [],
+                                    "policy": {
+                                        "timeout": "0.02:00:00",
+                                        "retry": 1,
+                                        "retryIntervalInSeconds": 60,
+                                        "secureOutput": false,
+                                        "secureInput": false
+                                    },
+                                    "userProperties": [],
+                                    "linkedServiceName": {
+                                        "referenceName": "LS_AzureSql_DW",
+                                        "type": "LinkedServiceReference"
+                                    },
+                                    "typeProperties": {
+                                        "storedProcedureName": "[[dw].[usp_Load_FactSales_Incremental]",
+                                        "storedProcedureParameters": {
+                                            "LoadDate": {
+                                                "value": {
+                                                    "value": "@pipeline().parameters.LoadDate",
+                                                    "type": "Expression"
+                                                },
+                                                "type": "String"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "CopyFactsToCurated",
+                        "type": "Copy",
+                        "dependsOn": [
+                            {
+                                "activity": "IfFullReload",
+                                "dependencyConditions": [
+                                    "Succeeded"
+                                ]
+                            },
+                            {
+                                "activity": "WaitForDims",
+                                "dependencyConditions": [
+                                    "Succeeded"
+                                ]
+                            }
+                        ],
+                        "policy": {
+                            "timeout": "0.02:00:00",
+                            "retry": 1,
+                            "retryIntervalInSeconds": 60,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "inputs": [
+                            {
+                                "referenceName": "DS_AzureSql_Table",
+                                "type": "DatasetReference",
+                                "parameters": {
+                                    "SchemaName": "dw",
+                                    "TableName": "FactSales"
+                                }
+                            }
+                        ],
+                        "outputs": [
+                            {
+                                "referenceName": "DS_Adls_Parquet",
+                                "type": "DatasetReference",
+                                "parameters": {
+                                    "Container": "curated",
+                                    "FolderPath": {
+                                        "value": "@concat('sales/fact_sales/', pipeline().parameters.LoadDate)",
+                                        "type": "Expression"
+                                    }
+                                }
+                            }
+                        ],
+                        "typeProperties": {
+                            "source": {
+                                "type": "AzureSqlSource",
+                                "sqlReaderQuery": {
+                                    "value": "SELECT f.SaleDate, f.StoreKey, f.ProductKey, f.CustomerKey, f.Quantity, f.NetAmount FROM dw.FactSales f JOIN dw.DimStore s ON s.StoreKey = f.StoreKey WHERE f.SaleDate = '@{pipeline().parameters.LoadDate}'",
+                                    "type": "Expression"
+                                },
+                                "queryTimeout": "02:00:00"
+                            },
+                            "sink": {
+                                "type": "ParquetSink",
+                                "storeSettings": {
+                                    "type": "AzureBlobFSWriteSettings"
+                                }
+                            },
+                            "enableStaging": false
+                        }
+                    },
+                    {
+                        "name": "LogFactRows",
+                        "type": "SqlServerStoredProcedure",
+                        "dependsOn": [
+                            {
+                                "activity": "CopyFactsToCurated",
+                                "dependencyConditions": [
+                                    "Succeeded"
+                                ]
+                            }
+                        ],
+                        "policy": {
+                            "timeout": "0.02:00:00",
+                            "retry": 1,
+                            "retryIntervalInSeconds": 60,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "linkedServiceName": {
+                            "referenceName": "LS_AzureSql_DW",
+                            "type": "LinkedServiceReference"
+                        },
+                        "typeProperties": {
+                            "storedProcedureName": "[[etl].[usp_LogStep]",
+                            "storedProcedureParameters": {
+                                "Step": {
+                                    "value": "fact-sales",
+                                    "type": "String"
+                                },
+                                "Detail": {
+                                    "value": {
+                                        "value": "@string(activity('LoadFactIncremental').output)",
+                                        "type": "Expression"
+                                    },
+                                    "type": "String"
+                                }
+                            }
+                        }
+                    }
+                ],
+                "parameters": {
+                    "LoadDate": {
+                        "type": "string"
+                    },
+                    "ReloadMode": {
+                        "type": "string",
+                        "defaultValue": "incremental"
+                    }
+                },
+                "folder": {
+                    "name": "Warehouse"
+                },
+                "annotations": []
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/PL_Customer_Merge')]",
+            "type": "Microsoft.DataFactory/factories/pipelines",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "description": "Merges stg.CustomerChanges into dw.Customer and starts the sync again if the merge fails.",
+                "activities": [
+                    {
+                        "name": "MergeCustomers",
+                        "type": "SqlServerStoredProcedure",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.02:00:00",
+                            "retry": 1,
+                            "retryIntervalInSeconds": 60,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "linkedServiceName": {
+                            "referenceName": "LS_AzureSql_DW",
+                            "type": "LinkedServiceReference"
+                        },
+                        "typeProperties": {
+                            "storedProcedureName": "[[dw].[usp_Merge_Customers]"
+                        }
+                    },
+                    {
+                        "name": "RetryWholeSync",
+                        "type": "ExecutePipeline",
+                        "dependsOn": [
+                            {
+                                "activity": "MergeCustomers",
+                                "dependencyConditions": [
+                                    "Failed"
+                                ]
+                            }
+                        ],
+                        "userProperties": [],
+                        "typeProperties": {
+                            "pipeline": {
+                                "referenceName": "PL_Customer_Sync",
+                                "type": "PipelineReference"
+                            },
+                            "waitOnCompletion": true,
+                            "parameters": {
+                                "Attempt": {
+                                    "value": "@add(pipeline().parameters.Attempt, 1)",
+                                    "type": "Expression"
+                                }
+                            }
+                        }
+                    }
+                ],
+                "parameters": {
+                    "Attempt": {
+                        "type": "int"
+                    }
+                },
+                "folder": {
+                    "name": "Customers"
+                },
+                "annotations": []
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/PL_Customer_Sync')]",
+            "type": "Microsoft.DataFactory/factories/pipelines",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "description": "Hourly: pulls changed customers from the shop API, then merges them.",
+                "activities": [
+                    {
+                        "name": "CopyChangedCustomers",
+                        "type": "Copy",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.02:00:00",
+                            "retry": 1,
+                            "retryIntervalInSeconds": 60,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "inputs": [
+                            {
+                                "referenceName": "DS_Rest_Customers",
+                                "type": "DatasetReference",
+                                "parameters": {
+                                    "Since": {
+                                        "value": "@addHours(pipeline().TriggerTime, -1)",
+                                        "type": "Expression"
+                                    }
+                                }
+                            }
+                        ],
+                        "outputs": [
+                            {
+                                "referenceName": "DS_AzureSql_Table",
+                                "type": "DatasetReference",
+                                "parameters": {
+                                    "SchemaName": "stg",
+                                    "TableName": "CustomerChanges"
+                                }
+                            }
+                        ],
+                        "typeProperties": {
+                            "source": {
+                                "type": "RestSource",
+                                "httpRequestTimeout": "00:01:40"
+                            },
+                            "sink": {
+                                "type": "AzureSqlSink",
+                                "writeBehavior": "upsert",
+                                "upsertSettings": {
+                                    "useTempDB": true,
+                                    "keys": [
+                                        "CustomerId"
+                                    ]
+                                }
+                            },
+                            "enableStaging": false
+                        }
+                    },
+                    {
+                        "name": "ExecMergeCustomers",
+                        "type": "ExecutePipeline",
+                        "dependsOn": [
+                            {
+                                "activity": "CopyChangedCustomers",
+                                "dependencyConditions": [
+                                    "Succeeded"
+                                ]
+                            }
+                        ],
+                        "userProperties": [],
+                        "typeProperties": {
+                            "pipeline": {
+                                "referenceName": "PL_Customer_Merge",
+                                "type": "PipelineReference"
+                            },
+                            "waitOnCompletion": false,
+                            "parameters": {
+                                "Attempt": {
+                                    "value": "@pipeline().parameters.Attempt",
+                                    "type": "Expression"
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "name": "LogSyncDone",
+                        "type": "SqlServerStoredProcedure",
+                        "dependsOn": [
+                            {
+                                "activity": "ExecMergeCustomers",
+                                "dependencyConditions": [
+                                    "Succeeded"
+                                ]
+                            }
+                        ],
+                        "policy": {
+                            "timeout": "0.02:00:00",
+                            "retry": 1,
+                            "retryIntervalInSeconds": 60,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "linkedServiceName": {
+                            "referenceName": "LS_AzureSql_DW",
+                            "type": "LinkedServiceReference"
+                        },
+                        "typeProperties": {
+                            "storedProcedureName": "[[etl].[usp_LogStep]",
+                            "storedProcedureParameters": {
+                                "Step": {
+                                    "value": "customer-sync",
+                                    "type": "String"
+                                }
+                            }
+                        }
+                    }
+                ],
+                "parameters": {
+                    "Attempt": {
+                        "type": "int",
+                        "defaultValue": 1
+                    }
+                },
+                "folder": {
+                    "name": "Customers"
+                },
+                "annotations": []
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/PL_Export_Finance_Daily')]",
+            "type": "Microsoft.DataFactory/factories/pipelines",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "description": "Sends the daily store sales totals to the finance partner's SFTP.",
+                "activities": [
+                    {
+                        "name": "CopySalesToFinance",
+                        "type": "Copy",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.02:00:00",
+                            "retry": 1,
+                            "retryIntervalInSeconds": 60,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "inputs": [
+                            {
+                                "referenceName": "DS_AzureSql_Table",
+                                "type": "DatasetReference",
+                                "parameters": {
+                                    "SchemaName": "dw",
+                                    "TableName": "vw_DailySales"
+                                }
+                            }
+                        ],
+                        "outputs": [
+                            {
+                                "referenceName": "DS_Sftp_FinanceExport",
+                                "type": "DatasetReference",
+                                "parameters": {
+                                    "FileName": {
+                                        "value": "@concat(pipeline().globalParameters.FinanceFilePrefix, formatDateTime(pipeline().parameters.WindowStart, 'yyyyMMdd'), '.txt')",
+                                        "type": "Expression"
+                                    }
+                                }
+                            }
+                        ],
+                        "typeProperties": {
+                            "source": {
+                                "type": "AzureSqlSource",
+                                "sqlReaderQuery": {
+                                    "value": "SELECT SaleDate, StoreId, SUM(NetAmount) AS NetAmount FROM dw.vw_DailySales WHERE SaleDate >= '@{pipeline().parameters.WindowStart}' AND SaleDate < '@{pipeline().parameters.WindowEnd}' GROUP BY SaleDate, StoreId",
+                                    "type": "Expression"
+                                }
+                            },
+                            "sink": {
+                                "type": "DelimitedTextSink",
+                                "storeSettings": {
+                                    "type": "SftpWriteSettings"
+                                },
+                                "formatSettings": {
+                                    "type": "DelimitedTextWriteSettings",
+                                    "fileExtension": ".txt"
+                                }
+                            },
+                            "enableStaging": false
+                        }
+                    }
+                ],
+                "parameters": {
+                    "WindowStart": {
+                        "type": "string"
+                    },
+                    "WindowEnd": {
+                        "type": "string"
+                    }
+                },
+                "folder": {
+                    "name": "Export"
+                },
+                "annotations": []
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/PL_Ingest_Ecom_Orders')]",
+            "type": "Microsoft.DataFactory/factories/pipelines",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "description": "Pulls changed web orders from the shop API into the lake, then cleans them into stg.EcomOrders.",
+                "activities": [
+                    {
+                        "name": "CopyOrdersToLake",
+                        "type": "Copy",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.02:00:00",
+                            "retry": 1,
+                            "retryIntervalInSeconds": 60,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "inputs": [
+                            {
+                                "referenceName": "DS_Rest_EcomOrders",
+                                "type": "DatasetReference",
+                                "parameters": {
+                                    "Since": {
+                                        "value": "@pipeline().parameters.LoadDate",
+                                        "type": "Expression"
+                                    }
+                                }
+                            }
+                        ],
+                        "outputs": [
+                            {
+                                "referenceName": "DS_Adls_Parquet",
+                                "type": "DatasetReference",
+                                "parameters": {
+                                    "FolderPath": {
+                                        "value": "@concat('ecom/orders/', pipeline().parameters.Channel, '/', pipeline().parameters.LoadDate)",
+                                        "type": "Expression"
+                                    }
+                                }
+                            }
+                        ],
+                        "typeProperties": {
+                            "source": {
+                                "type": "RestSource",
+                                "httpRequestTimeout": "00:01:40",
+                                "requestInterval": "00.00:00:00.010",
+                                "paginationRules": {
+                                    "AbsoluteUrl": "$.next"
+                                }
+                            },
+                            "sink": {
+                                "type": "ParquetSink",
+                                "storeSettings": {
+                                    "type": "AzureBlobFSWriteSettings"
+                                }
+                            },
+                            "enableStaging": false
+                        }
+                    },
+                    {
+                        "name": "IfAnyOrders",
+                        "type": "IfCondition",
+                        "dependsOn": [
+                            {
+                                "activity": "CopyOrdersToLake",
+                                "dependencyConditions": [
+                                    "Succeeded"
+                                ]
+                            }
+                        ],
+                        "userProperties": [],
+                        "typeProperties": {
+                            "expression": {
+                                "value": "@greater(activity('CopyOrdersToLake').output.rowsCopied, 0)",
+                                "type": "Expression"
+                            },
+                            "ifTrueActivities": [
+                                {
+                                    "name": "CleanOrders",
+                                    "type": "ExecuteDataFlow",
+                                    "dependsOn": [],
+                                    "policy": {
+                                        "timeout": "0.02:00:00",
+                                        "retry": 1,
+                                        "retryIntervalInSeconds": 60,
+                                        "secureOutput": false,
+                                        "secureInput": false
+                                    },
+                                    "userProperties": [],
+                                    "typeProperties": {
+                                        "dataflow": {
+                                            "referenceName": "DF_Clean_Ecom_Orders",
+                                            "type": "DataFlowReference",
+                                            "parameters": {},
+                                            "datasetParameters": {
+                                                "srcOrders": {
+                                                    "FolderPath": {
+                                                        "value": "@concat('ecom/orders/', pipeline().parameters.LoadDate)",
+                                                        "type": "Expression"
+                                                    }
+                                                },
+                                                "sinkStgOrders": {
+                                                    "SchemaName": "stg",
+                                                    "TableName": "EcomOrders"
+                                                }
+                                            }
+                                        },
+                                        "compute": {
+                                            "coreCount": 16,
+                                            "computeType": "General"
+                                        },
+                                        "traceLevel": "Fine"
+                                    }
+                                }
+                            ],
+                            "ifFalseActivities": [
+                                {
+                                    "name": "NoOrdersWait",
+                                    "type": "Wait",
+                                    "dependsOn": [],
+                                    "userProperties": [],
+                                    "typeProperties": {
+                                        "waitTimeInSeconds": 1
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ],
+                "parameters": {
+                    "LoadDate": {
+                        "type": "string"
+                    }
+                },
+                "folder": {
+                    "name": "Ingest"
+                },
+                "annotations": []
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/PL_Ingest_POS_Sales')]",
+            "type": "Microsoft.DataFactory/factories/pipelines",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "description": "Copies each active store's daily POS file from SFTP into stg.PosSales.",
+                "activities": [
+                    {
+                        "name": "GetStoreList",
+                        "type": "Lookup",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.02:00:00",
+                            "retry": 1,
+                            "retryIntervalInSeconds": 60,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "typeProperties": {
+                            "source": {
+                                "type": "AzureSqlSource",
+                                "sqlReaderQuery": {
+                                    "value": "SELECT StoreId, Region FROM config.StoreList WHERE IsActive = 1 AND ('@{pipeline().parameters.StoreGroup}' = 'all' OR StoreGroup = '@{pipeline().parameters.StoreGroup}')",
+                                    "type": "Expression"
+                                },
+                                "queryTimeout": "02:00:00"
+                            },
+                            "dataset": {
+                                "referenceName": "DS_AzureSql_Config",
+                                "type": "DatasetReference"
+                            },
+                            "firstRowOnly": false
+                        }
+                    },
+                    {
+                        "name": "ForEachStore",
+                        "type": "ForEach",
+                        "dependsOn": [
+                            {
+                                "activity": "GetStoreList",
+                                "dependencyConditions": [
+                                    "Succeeded"
+                                ]
+                            }
+                        ],
+                        "userProperties": [],
+                        "typeProperties": {
+                            "items": {
+                                "value": "@activity('GetStoreList').output.value",
+                                "type": "Expression"
+                            },
+                            "isSequential": false,
+                            "batchCount": 8,
+                            "activities": [
+                                {
+                                    "name": "CopyStoreSales",
+                                    "type": "Copy",
+                                    "dependsOn": [],
+                                    "policy": {
+                                        "timeout": "0.02:00:00",
+                                        "retry": 1,
+                                        "retryIntervalInSeconds": 60,
+                                        "secureOutput": false,
+                                        "secureInput": false
+                                    },
+                                    "userProperties": [],
+                                    "inputs": [
+                                        {
+                                            "referenceName": "DS_Sftp_PosFile",
+                                            "type": "DatasetReference",
+                                            "parameters": {
+                                                "StoreId": {
+                                                    "value": "@item().StoreId",
+                                                    "type": "Expression"
+                                                },
+                                                "LoadDate": {
+                                                    "value": "@pipeline().parameters.LoadDate",
+                                                    "type": "Expression"
+                                                }
+                                            }
+                                        }
+                                    ],
+                                    "outputs": [
+                                        {
+                                            "referenceName": "DS_AzureSql_Table",
+                                            "type": "DatasetReference",
+                                            "parameters": {
+                                                "SchemaName": "stg",
+                                                "TableName": "PosSales"
+                                            }
+                                        }
+                                    ],
+                                    "typeProperties": {
+                                        "source": {
+                                            "type": "DelimitedTextSource",
+                                            "storeSettings": {
+                                                "type": "SftpReadSettings",
+                                                "recursive": false
+                                            }
+                                        },
+                                        "sink": {
+                                            "type": "AzureSqlSink",
+                                            "writeBehavior": "insert",
+                                            "preCopyScript": {
+                                                "value": "DELETE FROM stg.PosSales WHERE StoreId = '@{item().StoreId}' AND SaleDate = '@{pipeline().parameters.LoadDate}'",
+                                                "type": "Expression"
+                                            }
+                                        },
+                                        "enableStaging": false
+                                    }
+                                },
+                                {
+                                    "name": "SetLastStore",
+                                    "type": "SetVariable",
+                                    "dependsOn": [
+                                        {
+                                            "activity": "CopyStoreSales",
+                                            "dependencyConditions": [
+                                                "Succeeded"
+                                            ]
+                                        }
+                                    ],
+                                    "userProperties": [],
+                                    "typeProperties": {
+                                        "variableName": "LastStore",
+                                        "value": {
+                                            "value": "@item().StoreId",
+                                            "type": "Expression"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "LogStoreCount",
+                        "type": "SqlServerStoredProcedure",
+                        "dependsOn": [
+                            {
+                                "activity": "ForEachStore",
+                                "dependencyConditions": [
+                                    "Succeeded"
+                                ]
+                            }
+                        ],
+                        "policy": {
+                            "timeout": "0.02:00:00",
+                            "retry": 1,
+                            "retryIntervalInSeconds": 60,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "linkedServiceName": {
+                            "referenceName": "LS_AzureSql_DW",
+                            "type": "LinkedServiceReference"
+                        },
+                        "typeProperties": {
+                            "storedProcedureName": "[[etl].[usp_LogStep]",
+                            "storedProcedureParameters": {
+                                "Step": {
+                                    "value": "pos-ingest",
+                                    "type": "String"
+                                },
+                                "Detail": {
+                                    "value": {
+                                        "value": "@concat('stores=', string(activity('GetStoreList').output.count), ' last=', variables('LastStore'))",
+                                        "type": "Expression"
+                                    },
+                                    "type": "String"
+                                }
+                            }
+                        }
+                    }
+                ],
+                "parameters": {
+                    "LoadDate": {
+                        "type": "string"
+                    },
+                    "StoreGroup": {
+                        "type": "string",
+                        "defaultValue": "all"
+                    }
+                },
+                "variables": {
+                    "LastStore": {
+                        "type": "String"
+                    }
+                },
+                "folder": {
+                    "name": "Ingest"
+                },
+                "annotations": []
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/PL_Legacy_Promo_Load')]",
+            "type": "Microsoft.DataFactory/factories/pipelines",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "description": "Copies the promotions calendar from the old promo database. Not scheduled since the 2025 cutover.",
+                "activities": [
+                    {
+                        "name": "CopyPromoCalendar",
+                        "type": "Copy",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.02:00:00",
+                            "retry": 1,
+                            "retryIntervalInSeconds": 60,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "inputs": [
+                            {
+                                "referenceName": "DS_Legacy_Promo",
+                                "type": "DatasetReference"
+                            }
+                        ],
+                        "outputs": [
+                            {
+                                "referenceName": "DS_AzureSql_Table",
+                                "type": "DatasetReference",
+                                "parameters": {
+                                    "SchemaName": "stg",
+                                    "TableName": "PromoCalendar"
+                                }
+                            }
+                        ],
+                        "typeProperties": {
+                            "source": {
+                                "type": "SqlServerSource"
+                            },
+                            "sink": {
+                                "type": "AzureSqlSink",
+                                "writeBehavior": "insert",
+                                "preCopyScript": "TRUNCATE TABLE stg.PromoCalendar"
+                            },
+                            "enableStaging": false
+                        }
+                    }
+                ],
+                "parameters": {
+                    "Season": {
+                        "type": "string",
+                        "defaultValue": "2025-Q4"
+                    }
+                },
+                "folder": {
+                    "name": "Legacy"
+                },
+                "annotations": []
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/PL_Master_NightlyLoad')]",
+            "type": "Microsoft.DataFactory/factories/pipelines",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "description": "Nightly load: ingest store and web sales, refresh inventory, then build dimensions and facts.",
+                "activities": [
+                    {
+                        "name": "SetRunDate",
+                        "type": "SetVariable",
+                        "dependsOn": [],
+                        "userProperties": [],
+                        "typeProperties": {
+                            "variableName": "RunDate",
+                            "value": {
+                                "value": "@formatDateTime(addDays(pipeline().TriggerTime, -1), 'yyyy-MM-dd')",
+                                "type": "Expression"
+                            }
+                        }
+                    },
+                    {
+                        "name": "ExecIngestPOS",
+                        "type": "ExecutePipeline",
+                        "dependsOn": [
+                            {
+                                "activity": "SetRunDate",
+                                "dependencyConditions": [
+                                    "Succeeded"
+                                ]
+                            }
+                        ],
+                        "userProperties": [],
+                        "typeProperties": {
+                            "pipeline": {
+                                "referenceName": "PL_Ingest_POS_Sales",
+                                "type": "PipelineReference"
+                            },
+                            "waitOnCompletion": true,
+                            "parameters": {
+                                "LoadDate": {
+                                    "value": "@variables('RunDate')",
+                                    "type": "Expression"
+                                },
+                                "StoreGroup": {
+                                    "value": "@pipeline().globalParameters.DefaultStoreGroup",
+                                    "type": "Expression"
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "name": "ExecIngestEcom",
+                        "type": "ExecutePipeline",
+                        "dependsOn": [
+                            {
+                                "activity": "SetRunDate",
+                                "dependencyConditions": [
+                                    "Succeeded"
+                                ]
+                            }
+                        ],
+                        "userProperties": [],
+                        "typeProperties": {
+                            "pipeline": {
+                                "referenceName": "PL_Ingest_Ecom_Orders",
+                                "type": "PipelineReference"
+                            },
+                            "waitOnCompletion": true,
+                            "parameters": {
+                                "LoadDate": {
+                                    "value": "@variables('RunDate')",
+                                    "type": "Expression"
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "name": "ExecRefreshInventory",
+                        "type": "ExecutePipeline",
+                        "dependsOn": [
+                            {
+                                "activity": "SetRunDate",
+                                "dependencyConditions": [
+                                    "Succeeded"
+                                ]
+                            }
+                        ],
+                        "userProperties": [],
+                        "typeProperties": {
+                            "pipeline": {
+                                "referenceName": "PL_Refresh_Inventory",
+                                "type": "PipelineReference"
+                            },
+                            "waitOnCompletion": true,
+                            "parameters": {
+                                "LoadDate": {
+                                    "value": "@variables('RunDate')",
+                                    "type": "Expression"
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "name": "ExecBuildDimensions",
+                        "type": "ExecutePipeline",
+                        "dependsOn": [
+                            {
+                                "activity": "ExecIngestPOS",
+                                "dependencyConditions": [
+                                    "Succeeded"
+                                ]
+                            },
+                            {
+                                "activity": "ExecIngestEcom",
+                                "dependencyConditions": [
+                                    "Succeeded"
+                                ]
+                            }
+                        ],
+                        "userProperties": [],
+                        "typeProperties": {
+                            "pipeline": {
+                                "referenceName": "PL_Build_Dimensions",
+                                "type": "PipelineReference"
+                            },
+                            "waitOnCompletion": true,
+                            "parameters": {}
+                        }
+                    },
+                    {
+                        "name": "ExecBuildFacts",
+                        "type": "ExecutePipeline",
+                        "dependsOn": [
+                            {
+                                "activity": "ExecBuildDimensions",
+                                "dependencyConditions": [
+                                    "Succeeded"
+                                ]
+                            },
+                            {
+                                "activity": "ExecRefreshInventory",
+                                "dependencyConditions": [
+                                    "Succeeded"
+                                ]
+                            }
+                        ],
+                        "userProperties": [],
+                        "typeProperties": {
+                            "pipeline": {
+                                "referenceName": "PL_Build_Sales_Facts",
+                                "type": "PipelineReference"
+                            },
+                            "waitOnCompletion": true,
+                            "parameters": {
+                                "LoadDate": {
+                                    "value": "@variables('RunDate')",
+                                    "type": "Expression"
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "name": "NotifyFailure",
+                        "type": "WebActivity",
+                        "dependsOn": [
+                            {
+                                "activity": "ExecIngestPOS",
+                                "dependencyConditions": [
+                                    "Failed"
+                                ]
+                            },
+                            {
+                                "activity": "ExecIngestEcom",
+                                "dependencyConditions": [
+                                    "Failed"
+                                ]
+                            },
+                            {
+                                "activity": "ExecBuildFacts",
+                                "dependencyConditions": [
+                                    "Failed"
+                                ]
+                            }
+                        ],
+                        "policy": {
+                            "timeout": "0.02:00:00",
+                            "retry": 1,
+                            "retryIntervalInSeconds": 60,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "typeProperties": {
+                            "method": "POST",
+                            "url": {
+                                "value": "@pipeline().globalParameters.AlertWebhookUrl",
+                                "type": "Expression"
+                            },
+                            "body": {
+                                "value": "@concat('{\"pipeline\":\"', pipeline().Pipeline, '\",\"run\":\"', pipeline().RunId, '\"}')",
+                                "type": "Expression"
+                            }
+                        }
+                    },
+                    {
+                        "name": "LogRunEnd",
+                        "type": "SqlServerStoredProcedure",
+                        "dependsOn": [
+                            {
+                                "activity": "ExecBuildFacts",
+                                "dependencyConditions": [
+                                    "Completed"
+                                ]
+                            }
+                        ],
+                        "policy": {
+                            "timeout": "0.02:00:00",
+                            "retry": 1,
+                            "retryIntervalInSeconds": 60,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "linkedServiceName": {
+                            "referenceName": "LS_AzureSql_DW",
+                            "type": "LinkedServiceReference"
+                        },
+                        "typeProperties": {
+                            "storedProcedureName": "[[etl].[usp_LogRunEnd]",
+                            "storedProcedureParameters": {
+                                "RunId": {
+                                    "value": {
+                                        "value": "@pipeline().RunId",
+                                        "type": "Expression"
+                                    },
+                                    "type": "String"
+                                },
+                                "LoadDate": {
+                                    "value": {
+                                        "value": "@variables('RunDate')",
+                                        "type": "Expression"
+                                    },
+                                    "type": "String"
+                                },
+                                "Status": {
+                                    "value": {
+                                        "value": "@activity('ExecBuildFacts').Status",
+                                        "type": "Expression"
+                                    },
+                                    "type": "String"
+                                }
+                            }
+                        }
+                    }
+                ],
+                "variables": {
+                    "RunDate": {
+                        "type": "String"
+                    }
+                },
+                "concurrency": 1,
+                "folder": {
+                    "name": "Orchestration"
+                },
+                "annotations": []
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/PL_Refresh_Inventory')]",
+            "type": "Microsoft.DataFactory/factories/pipelines",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "description": "Waits for the warehouse system's stock snapshot, then copies stock levels into stg.Inventory.",
+                "activities": [
+                    {
+                        "name": "WaitForWmsSnapshot",
+                        "type": "Until",
+                        "dependsOn": [],
+                        "userProperties": [],
+                        "typeProperties": {
+                            "expression": {
+                                "value": "@equals(activity('CheckSnapshotStatus').output.status, 'ready')",
+                                "type": "Expression"
+                            },
+                            "timeout": "0.01:00:00",
+                            "activities": [
+                                {
+                                    "name": "CheckSnapshotStatus",
+                                    "type": "WebActivity",
+                                    "dependsOn": [],
+                                    "policy": {
+                                        "timeout": "0.02:00:00",
+                                        "retry": 1,
+                                        "retryIntervalInSeconds": 60,
+                                        "secureOutput": false,
+                                        "secureInput": false
+                                    },
+                                    "userProperties": [],
+                                    "typeProperties": {
+                                        "method": "GET",
+                                        "url": {
+                                            "value": "@concat('https://wms-status.larkspur-retail.example/snapshots/', pipeline().parameters.WarehouseId)",
+                                            "type": "Expression"
+                                        }
+                                    }
+                                },
+                                {
+                                    "name": "PauseBeforeRetry",
+                                    "type": "Wait",
+                                    "dependsOn": [
+                                        {
+                                            "activity": "CheckSnapshotStatus",
+                                            "dependencyConditions": [
+                                                "Succeeded"
+                                            ]
+                                        }
+                                    ],
+                                    "userProperties": [],
+                                    "typeProperties": {
+                                        "waitTimeInSeconds": 120
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "CopyStockLevels",
+                        "type": "Copy",
+                        "dependsOn": [
+                            {
+                                "activity": "WaitForWmsSnapshot",
+                                "dependencyConditions": [
+                                    "Succeeded"
+                                ]
+                            }
+                        ],
+                        "policy": {
+                            "timeout": "0.02:00:00",
+                            "retry": 1,
+                            "retryIntervalInSeconds": 60,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "inputs": [
+                            {
+                                "referenceName": "DS_OnPrem_WMS_Query",
+                                "type": "DatasetReference"
+                            }
+                        ],
+                        "outputs": [
+                            {
+                                "referenceName": "DS_AzureSql_Table",
+                                "type": "DatasetReference",
+                                "parameters": {
+                                    "SchemaName": "stg",
+                                    "TableName": "Inventory"
+                                }
+                            }
+                        ],
+                        "typeProperties": {
+                            "source": {
+                                "type": "SqlServerSource",
+                                "sqlReaderQuery": {
+                                    "value": "SELECT WarehouseId, Sku, OnHand, Reserved, SnapshotTime FROM wms.StockLevel WHERE WarehouseId = @{pipeline().parameters.WarehouseId}",
+                                    "type": "Expression"
+                                },
+                                "queryTimeout": "02:00:00"
+                            },
+                            "sink": {
+                                "type": "AzureSqlSink",
+                                "writeBehavior": "upsert",
+                                "upsertSettings": {
+                                    "useTempDB": true,
+                                    "keys": [
+                                        "WarehouseId",
+                                        "Sku"
+                                    ]
+                                }
+                            },
+                            "enableStaging": false
+                        }
+                    }
+                ],
+                "parameters": {
+                    "WarehouseId": {
+                        "type": "string"
+                    },
+                    "LoadDate": {
+                        "type": "string"
+                    }
+                },
+                "folder": {
+                    "name": "Ingest"
+                },
+                "annotations": []
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/TR_Finance_Daily_Window')]",
+            "type": "Microsoft.DataFactory/factories/triggers",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "annotations": [],
+                "runtimeState": "Started",
+                "type": "TumblingWindowTrigger",
+                "pipeline": {
+                    "pipelineReference": {
+                        "referenceName": "PL_Export_Finance_Daily",
+                        "type": "PipelineReference"
+                    },
+                    "parameters": {
+                        "WindowStrat": "@trigger().outputs.windowStartTime",
+                        "WindowEnd": "@trigger().outputs.windowEndTime"
+                    }
+                },
+                "typeProperties": {
+                    "frequency": "Hour",
+                    "interval": 24,
+                    "startTime": "2026-01-01T09:00:00Z",
+                    "delay": "00:30:00",
+                    "maxConcurrency": 1,
+                    "retryPolicy": {
+                        "count": 2,
+                        "intervalInSeconds": 600
+                    }
+                }
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/TR_Hourly_CustomerSync')]",
+            "type": "Microsoft.DataFactory/factories/triggers",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "annotations": [],
+                "runtimeState": "Started",
+                "type": "ScheduleTrigger",
+                "pipelines": [
+                    {
+                        "pipelineReference": {
+                            "referenceName": "PL_Customer_Sync",
+                            "type": "PipelineReference"
+                        },
+                        "parameters": {}
+                    }
+                ],
+                "typeProperties": {
+                    "recurrence": {
+                        "frequency": "Hour",
+                        "interval": 1,
+                        "startTime": "2026-01-01T00:15:00Z",
+                        "timeZone": "UTC"
+                    }
+                }
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/TR_Nightly_0200')]",
+            "type": "Microsoft.DataFactory/factories/triggers",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "annotations": [],
+                "runtimeState": "Started",
+                "type": "ScheduleTrigger",
+                "pipelines": [
+                    {
+                        "pipelineReference": {
+                            "referenceName": "PL_Master_NightlyLoad",
+                            "type": "PipelineReference"
+                        },
+                        "parameters": {}
+                    }
+                ],
+                "typeProperties": {
+                    "recurrence": {
+                        "frequency": "Day",
+                        "interval": 1,
+                        "startTime": "2026-01-01T02:00:00",
+                        "timeZone": "Pacific Standard Time",
+                        "schedule": {
+                            "hours": [
+                                2
+                            ],
+                            "minutes": [
+                                0
+                            ]
+                        }
+                    }
+                }
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/TR_StoreMaster_FileArrived')]",
+            "type": "Microsoft.DataFactory/factories/triggers",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "annotations": [],
+                "runtimeState": "Started",
+                "type": "BlobEventsTrigger",
+                "pipelines": [
+                    {
+                        "pipelineReference": {
+                            "referenceName": "PL_Build_Dimensions",
+                            "type": "PipelineReference"
+                        },
+                        "parameters": {}
+                    }
+                ],
+                "typeProperties": {
+                    "blobPathBeginsWith": "/raw/blobs/storemaster/",
+                    "blobPathEndsWith": ".csv",
+                    "ignoreEmptyBlobs": true,
+                    "events": [
+                        "Microsoft.Storage.BlobCreated"
+                    ],
+                    "scope": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-larkspur-data/providers/Microsoft.Storage/storageAccounts/larkspurlake"
+                }
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/TR_Weekly_Archive')]",
+            "type": "Microsoft.DataFactory/factories/triggers",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "annotations": [],
+                "runtimeState": "Stopped",
+                "type": "ScheduleTrigger",
+                "pipelines": [
+                    {
+                        "pipelineReference": {
+                            "referenceName": "PL_Archive_Raw_Files",
+                            "type": "PipelineReference"
+                        },
+                        "parameters": {}
+                    }
+                ],
+                "typeProperties": {
+                    "recurrence": {
+                        "frequency": "Week",
+                        "interval": 1,
+                        "startTime": "2026-01-04T05:00:00Z",
+                        "timeZone": "UTC",
+                        "schedule": {
+                            "weekDays": [
+                                "Sunday"
+                            ],
+                            "hours": [
+                                5
+                            ],
+                            "minutes": [
+                                0
+                            ]
+                        }
+                    }
+                }
+            },
+            "dependsOn": []
+        }
+    ]
+}

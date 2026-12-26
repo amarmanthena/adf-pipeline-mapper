@@ -1,0 +1,19 @@
+{
+    "name": "LS_OnPrem_WMS",
+    "properties": {
+        "type": "SqlServer",
+        "annotations": [],
+        "typeProperties": {
+            "connectionString": "Data Source=wms-sql01;Initial Catalog=WMS;Integrated Security=False",
+            "userName": "adf_reader",
+            "password": {
+                "type": "SecureString",
+                "value": "example-not-a-real-password"
+            }
+        },
+        "connectVia": {
+            "referenceName": "ir-selfhosted-wms",
+            "type": "IntegrationRuntimeReference"
+        }
+    }
+}

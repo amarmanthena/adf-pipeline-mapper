@@ -1,0 +1,265 @@
+{
+    "name": "PL_Master_NightlyLoad",
+    "properties": {
+        "description": "Nightly load: ingest store and web sales, refresh inventory, then build dimensions and facts.",
+        "activities": [
+            {
+                "name": "SetRunDate",
+                "type": "SetVariable",
+                "dependsOn": [],
+                "userProperties": [],
+                "typeProperties": {
+                    "variableName": "RunDate",
+                    "value": {
+                        "value": "@formatDateTime(addDays(pipeline().TriggerTime, -1), 'yyyy-MM-dd')",
+                        "type": "Expression"
+                    }
+                }
+            },
+            {
+                "name": "ExecIngestPOS",
+                "type": "ExecutePipeline",
+                "dependsOn": [
+                    {
+                        "activity": "SetRunDate",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "userProperties": [],
+                "typeProperties": {
+                    "pipeline": {
+                        "referenceName": "PL_Ingest_POS_Sales",
+                        "type": "PipelineReference"
+                    },
+                    "waitOnCompletion": true,
+                    "parameters": {
+                        "LoadDate": {
+                            "value": "@variables('RunDate')",
+                            "type": "Expression"
+                        },
+                        "StoreGroup": {
+                            "value": "@pipeline().globalParameters.DefaultStoreGroup",
+                            "type": "Expression"
+                        }
+                    }
+                }
+            },
+            {
+                "name": "ExecIngestEcom",
+                "type": "ExecutePipeline",
+                "dependsOn": [
+                    {
+                        "activity": "SetRunDate",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "userProperties": [],
+                "typeProperties": {
+                    "pipeline": {
+                        "referenceName": "PL_Ingest_Ecom_Orders",
+                        "type": "PipelineReference"
+                    },
+                    "waitOnCompletion": true,
+                    "parameters": {
+                        "LoadDate": {
+                            "value": "@variables('RunDate')",
+                            "type": "Expression"
+                        }
+                    }
+                }
+            },
+            {
+                "name": "ExecRefreshInventory",
+                "type": "ExecutePipeline",
+                "dependsOn": [
+                    {
+                        "activity": "SetRunDate",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "userProperties": [],
+                "typeProperties": {
+                    "pipeline": {
+                        "referenceName": "PL_Refresh_Inventory",
+                        "type": "PipelineReference"
+                    },
+                    "waitOnCompletion": true,
+                    "parameters": {
+                        "LoadDate": {
+                            "value": "@variables('RunDate')",
+                            "type": "Expression"
+                        }
+                    }
+                }
+            },
+            {
+                "name": "ExecBuildDimensions",
+                "type": "ExecutePipeline",
+                "dependsOn": [
+                    {
+                        "activity": "ExecIngestPOS",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    },
+                    {
+                        "activity": "ExecIngestEcom",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "userProperties": [],
+                "typeProperties": {
+                    "pipeline": {
+                        "referenceName": "PL_Build_Dimensions",
+                        "type": "PipelineReference"
+                    },
+                    "waitOnCompletion": true,
+                    "parameters": {}
+                }
+            },
+            {
+                "name": "ExecBuildFacts",
+                "type": "ExecutePipeline",
+                "dependsOn": [
+                    {
+                        "activity": "ExecBuildDimensions",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    },
+                    {
+                        "activity": "ExecRefreshInventory",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "userProperties": [],
+                "typeProperties": {
+                    "pipeline": {
+                        "referenceName": "PL_Build_Sales_Facts",
+                        "type": "PipelineReference"
+                    },
+                    "waitOnCompletion": true,
+                    "parameters": {
+                        "LoadDate": {
+                            "value": "@variables('RunDate')",
+                            "type": "Expression"
+                        }
+                    }
+                }
+            },
+            {
+                "name": "NotifyFailure",
+                "type": "WebActivity",
+                "dependsOn": [
+                    {
+                        "activity": "ExecIngestPOS",
+                        "dependencyConditions": [
+                            "Failed"
+                        ]
+                    },
+                    {
+                        "activity": "ExecIngestEcom",
+                        "dependencyConditions": [
+                            "Failed"
+                        ]
+                    },
+                    {
+                        "activity": "ExecBuildFacts",
+                        "dependencyConditions": [
+                            "Failed"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.02:00:00",
+                    "retry": 1,
+                    "retryIntervalInSeconds": 60,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "method": "POST",
+                    "url": {
+                        "value": "@pipeline().globalParameters.AlertWebhookUrl",
+                        "type": "Expression"
+                    },
+                    "body": {
+                        "value": "@concat('{\"pipeline\":\"', pipeline().Pipeline, '\",\"run\":\"', pipeline().RunId, '\"}')",
+                        "type": "Expression"
+                    }
+                }
+            },
+            {
+                "name": "LogRunEnd",
+                "type": "SqlServerStoredProcedure",
+                "dependsOn": [
+                    {
+                        "activity": "ExecBuildFacts",
+                        "dependencyConditions": [
+                            "Completed"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.02:00:00",
+                    "retry": 1,
+                    "retryIntervalInSeconds": 60,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "linkedServiceName": {
+                    "referenceName": "LS_AzureSql_DW",
+                    "type": "LinkedServiceReference"
+                },
+                "typeProperties": {
+                    "storedProcedureName": "[etl].[usp_LogRunEnd]",
+                    "storedProcedureParameters": {
+                        "RunId": {
+                            "value": {
+                                "value": "@pipeline().RunId",
+                                "type": "Expression"
+                            },
+                            "type": "String"
+                        },
+                        "LoadDate": {
+                            "value": {
+                                "value": "@variables('RunDate')",
+                                "type": "Expression"
+                            },
+                            "type": "String"
+                        },
+                        "Status": {
+                            "value": {
+                                "value": "@activity('ExecBuildFacts').Status",
+                                "type": "Expression"
+                            },
+                            "type": "String"
+                        }
+                    }
+                }
+            }
+        ],
+        "variables": {
+            "RunDate": {
+                "type": "String"
+            }
+        },
+        "concurrency": 1,
+        "folder": {
+            "name": "Orchestration"
+        },
+        "annotations": []
+    }
+}

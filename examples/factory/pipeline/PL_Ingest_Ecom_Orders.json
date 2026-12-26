@@ -1,0 +1,140 @@
+{
+    "name": "PL_Ingest_Ecom_Orders",
+    "properties": {
+        "description": "Pulls changed web orders from the shop API into the lake, then cleans them into stg.EcomOrders.",
+        "activities": [
+            {
+                "name": "CopyOrdersToLake",
+                "type": "Copy",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.02:00:00",
+                    "retry": 1,
+                    "retryIntervalInSeconds": 60,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "inputs": [
+                    {
+                        "referenceName": "DS_Rest_EcomOrders",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "Since": {
+                                "value": "@pipeline().parameters.LoadDate",
+                                "type": "Expression"
+                            }
+                        }
+                    }
+                ],
+                "outputs": [
+                    {
+                        "referenceName": "DS_Adls_Parquet",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "FolderPath": {
+                                "value": "@concat('ecom/orders/', pipeline().parameters.Channel, '/', pipeline().parameters.LoadDate)",
+                                "type": "Expression"
+                            }
+                        }
+                    }
+                ],
+                "typeProperties": {
+                    "source": {
+                        "type": "RestSource",
+                        "httpRequestTimeout": "00:01:40",
+                        "requestInterval": "00.00:00:00.010",
+                        "paginationRules": {
+                            "AbsoluteUrl": "$.next"
+                        }
+                    },
+                    "sink": {
+                        "type": "ParquetSink",
+                        "storeSettings": {
+                            "type": "AzureBlobFSWriteSettings"
+                        }
+                    },
+                    "enableStaging": false
+                }
+            },
+            {
+                "name": "IfAnyOrders",
+                "type": "IfCondition",
+                "dependsOn": [
+                    {
+                        "activity": "CopyOrdersToLake",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "userProperties": [],
+                "typeProperties": {
+                    "expression": {
+                        "value": "@greater(activity('CopyOrdersToLake').output.rowsCopied, 0)",
+                        "type": "Expression"
+                    },
+                    "ifTrueActivities": [
+                        {
+                            "name": "CleanOrders",
+                            "type": "ExecuteDataFlow",
+                            "dependsOn": [],
+                            "policy": {
+                                "timeout": "0.02:00:00",
+                                "retry": 1,
+                                "retryIntervalInSeconds": 60,
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "userProperties": [],
+                            "typeProperties": {
+                                "dataflow": {
+                                    "referenceName": "DF_Clean_Ecom_Orders",
+                                    "type": "DataFlowReference",
+                                    "parameters": {},
+                                    "datasetParameters": {
+                                        "srcOrders": {
+                                            "FolderPath": {
+                                                "value": "@concat('ecom/orders/', pipeline().parameters.LoadDate)",
+                                                "type": "Expression"
+                                            }
+                                        },
+                                        "sinkStgOrders": {
+                                            "SchemaName": "stg",
+                                            "TableName": "EcomOrders"
+                                        }
+                                    }
+                                },
+                                "compute": {
+                                    "coreCount": 16,
+                                    "computeType": "General"
+                                },
+                                "traceLevel": "Fine"
+                            }
+                        }
+                    ],
+                    "ifFalseActivities": [
+                        {
+                            "name": "NoOrdersWait",
+                            "type": "Wait",
+                            "dependsOn": [],
+                            "userProperties": [],
+                            "typeProperties": {
+                                "waitTimeInSeconds": 1
+                            }
+                        }
+                    ]
+                }
+            }
+        ],
+        "parameters": {
+            "LoadDate": {
+                "type": "string"
+            }
+        },
+        "folder": {
+            "name": "Ingest"
+        },
+        "annotations": []
+    }
+}

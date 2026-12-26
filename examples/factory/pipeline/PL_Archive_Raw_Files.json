@@ -1,0 +1,174 @@
+{
+    "name": "PL_Archive_Raw_Files",
+    "properties": {
+        "description": "Moves POS files older than 90 days from the raw zone to the archive.",
+        "activities": [
+            {
+                "name": "ListRawFiles",
+                "type": "GetMetadata",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.02:00:00",
+                    "retry": 1,
+                    "retryIntervalInSeconds": 60,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "dataset": {
+                        "referenceName": "DS_Adls_RawFolder",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "FolderPath": "pos"
+                        }
+                    },
+                    "fieldList": [
+                        "childItems"
+                    ],
+                    "storeSettings": {
+                        "type": "AzureBlobFSReadSettings",
+                        "recursive": true
+                    }
+                }
+            },
+            {
+                "name": "FilterOldFiles",
+                "type": "Filter",
+                "dependsOn": [
+                    {
+                        "activity": "ListRawFiles",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "userProperties": [],
+                "typeProperties": {
+                    "items": {
+                        "value": "@activity('ListRawFiles').output.childItems",
+                        "type": "Expression"
+                    },
+                    "condition": {
+                        "value": "@less(item().lastModified, addDays(utcNow(), -90))",
+                        "type": "Expression"
+                    }
+                }
+            },
+            {
+                "name": "ForEachOldFile",
+                "type": "ForEach",
+                "dependsOn": [
+                    {
+                        "activity": "FilterOldFiles",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "userProperties": [],
+                "typeProperties": {
+                    "items": {
+                        "value": "@activity('FilterOldFiles').output.Value",
+                        "type": "Expression"
+                    },
+                    "isSequential": true,
+                    "activities": [
+                        {
+                            "name": "CopyToArchive",
+                            "type": "Copy",
+                            "dependsOn": [],
+                            "policy": {
+                                "timeout": "0.02:00:00",
+                                "retry": 1,
+                                "retryIntervalInSeconds": 60,
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "userProperties": [],
+                            "inputs": [
+                                {
+                                    "referenceName": "DS_Adls_RawFolder",
+                                    "type": "DatasetReference",
+                                    "parameters": {
+                                        "FolderPath": {
+                                            "value": "@concat('pos/', item().name)",
+                                            "type": "Expression"
+                                        }
+                                    }
+                                }
+                            ],
+                            "outputs": [
+                                {
+                                    "referenceName": "DS_Adls_Archive",
+                                    "type": "DatasetReference",
+                                    "parameters": {
+                                        "FolderPath": {
+                                            "value": "@concat('archive/pos/', item().name)",
+                                            "type": "Expression"
+                                        }
+                                    }
+                                }
+                            ],
+                            "typeProperties": {
+                                "source": {
+                                    "type": "BinarySource",
+                                    "storeSettings": {
+                                        "type": "AzureBlobFSReadSettings"
+                                    }
+                                },
+                                "sink": {
+                                    "type": "BinarySink",
+                                    "storeSettings": {
+                                        "type": "AzureBlobFSWriteSettings"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "name": "DeleteOriginal",
+                            "type": "Delete",
+                            "dependsOn": [
+                                {
+                                    "activity": "CopyToArchive",
+                                    "dependencyConditions": [
+                                        "Succeeded"
+                                    ]
+                                }
+                            ],
+                            "policy": {
+                                "timeout": "0.02:00:00",
+                                "retry": 1,
+                                "retryIntervalInSeconds": 60,
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "userProperties": [],
+                            "typeProperties": {
+                                "dataset": {
+                                    "referenceName": "DS_Adls_RawFolder",
+                                    "type": "DatasetReference",
+                                    "parameters": {
+                                        "FolderPath": {
+                                            "value": "@concat('pos/', item().name)",
+                                            "type": "Expression"
+                                        }
+                                    }
+                                },
+                                "enableLogging": false,
+                                "storeSettings": {
+                                    "type": "AzureBlobFSReadSettings",
+                                    "recursive": true
+                                }
+                            }
+                        }
+                    ]
+                }
+            }
+        ],
+        "folder": {
+            "name": "Maintenance"
+        },
+        "annotations": []
+    }
+}

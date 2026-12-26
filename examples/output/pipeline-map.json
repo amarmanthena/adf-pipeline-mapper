@@ -1,0 +1,4308 @@
+{
+  "tool": "adf-pipeline-mapper",
+  "version": "0.1.0",
+  "summary": {
+    "factory": "adf-larkspur-retail",
+    "input": "git",
+    "pipelines": 11,
+    "activities": 45,
+    "activity_types": {
+      "Copy": 8,
+      "Delete": 1,
+      "ExecuteDataFlow": 2,
+      "ExecutePipeline": 7,
+      "Filter": 1,
+      "ForEach": 2,
+      "GetMetadata": 1,
+      "IfCondition": 2,
+      "Lookup": 1,
+      "Script": 3,
+      "SetVariable": 2,
+      "SqlServerStoredProcedure": 8,
+      "Switch": 1,
+      "Until": 1,
+      "Wait": 3,
+      "WebActivity": 2
+    },
+    "datasets": 10,
+    "linked_services": 9,
+    "dataflows": 2,
+    "triggers": 5,
+    "global_parameters": 4,
+    "execute_pipeline_calls": 7,
+    "lineage_entries": 23,
+    "objects": 28,
+    "errors": 7,
+    "warnings": 4,
+    "infos": 7
+  },
+  "sources": [
+    {
+      "kind": "git",
+      "file": "dataflow/DF_Clean_Ecom_Orders.json"
+    }
+  ],
+  "factory": {
+    "name": "adf-larkspur-retail",
+    "file": "factory/adf-larkspur-retail.json",
+    "global_parameters": {
+      "Environment": {
+        "type": "String",
+        "value": "dev",
+        "used_by": [
+          "PL_Build_Dimensions"
+        ]
+      },
+      "AlertWebhookUrl": {
+        "type": "String",
+        "value": "https://alerts.larkspur-retail.example/hooks/adf",
+        "used_by": [
+          "PL_Master_NightlyLoad"
+        ]
+      },
+      "DefaultStoreGroup": {
+        "type": "String",
+        "value": "all",
+        "used_by": [
+          "PL_Master_NightlyLoad"
+        ]
+      },
+      "LakeAccount": {
+        "type": "String",
+        "value": "larkspurlake",
+        "used_by": []
+      }
+    }
+  },
+  "hierarchy": [
+    {
+      "pipeline": "PL_Archive_Raw_Files",
+      "via": null,
+      "triggers": [
+        "TR_Weekly_Archive"
+      ],
+      "children": []
+    },
+    {
+      "pipeline": "PL_Build_Dimensions",
+      "via": null,
+      "triggers": [
+        "TR_StoreMaster_FileArrived"
+      ],
+      "children": []
+    },
+    {
+      "pipeline": "PL_Customer_Sync",
+      "via": null,
+      "triggers": [
+        "TR_Hourly_CustomerSync"
+      ],
+      "children": [
+        {
+          "pipeline": "PL_Customer_Merge",
+          "via": "ExecMergeCustomers",
+          "triggers": [],
+          "children": [
+            {
+              "pipeline": "PL_Customer_Sync",
+              "via": "RetryWholeSync",
+              "cycle": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pipeline": "PL_Export_Finance_Daily",
+      "via": null,
+      "triggers": [
+        "TR_Finance_Daily_Window"
+      ],
+      "children": []
+    },
+    {
+      "pipeline": "PL_Legacy_Promo_Load",
+      "via": null,
+      "triggers": [],
+      "children": []
+    },
+    {
+      "pipeline": "PL_Master_NightlyLoad",
+      "via": null,
+      "triggers": [
+        "TR_Nightly_0200"
+      ],
+      "children": [
+        {
+          "pipeline": "PL_Ingest_POS_Sales",
+          "via": "ExecIngestPOS",
+          "triggers": [],
+          "children": []
+        },
+        {
+          "pipeline": "PL_Ingest_Ecom_Orders",
+          "via": "ExecIngestEcom",
+          "triggers": [],
+          "children": []
+        },
+        {
+          "pipeline": "PL_Refresh_Inventory",
+          "via": "ExecRefreshInventory",
+          "triggers": [],
+          "children": []
+        },
+        {
+          "pipeline": "PL_Build_Dimensions",
+          "via": "ExecBuildDimensions",
+          "triggers": [
+            "TR_StoreMaster_FileArrived"
+          ],
+          "children": []
+        },
+        {
+          "pipeline": "PL_Build_Sales_Facts",
+          "via": "ExecBuildFacts",
+          "triggers": [],
+          "children": []
+        }
+      ]
+    }
+  ],
+  "pipelines": {
+    "PL_Archive_Raw_Files": {
+      "file": "pipeline/PL_Archive_Raw_Files.json",
+      "description": "Moves POS files older than 90 days from the raw zone to the archive.",
+      "folder": "Maintenance",
+      "concurrency": null,
+      "annotations": [],
+      "parameters": {},
+      "variables": {},
+      "top_level": [
+        "ListRawFiles",
+        "FilterOldFiles",
+        "ForEachOldFile"
+      ],
+      "activities": [
+        {
+          "name": "ListRawFiles",
+          "type": "GetMetadata",
+          "path": "ListRawFiles",
+          "container": null,
+          "branch": null,
+          "depth": 0,
+          "description": null,
+          "state": "Active",
+          "depends_on": [],
+          "policy": {
+            "timeout": "0.02:00:00",
+            "retry": 1,
+            "retry_interval_seconds": 60,
+            "secure_input": false,
+            "secure_output": false
+          },
+          "dataset": {
+            "dataset": "DS_Adls_RawFolder",
+            "parameters": [
+              {
+                "name": "FolderPath",
+                "value": "pos",
+                "from": {
+                  "kind": "constant",
+                  "value": "pos"
+                }
+              }
+            ]
+          },
+          "refs": {}
+        },
+        {
+          "name": "FilterOldFiles",
+          "type": "Filter",
+          "path": "FilterOldFiles",
+          "container": null,
+          "branch": null,
+          "depth": 0,
+          "description": null,
+          "state": "Active",
+          "depends_on": [
+            {
+              "activity": "ListRawFiles",
+              "conditions": [
+                "Succeeded"
+              ]
+            }
+          ],
+          "items": "@activity('ListRawFiles').output.childItems",
+          "condition": "@less(item().lastModified, addDays(utcNow(), -90))",
+          "refs": {
+            "activities": [
+              "ListRawFiles"
+            ],
+            "item": true
+          }
+        },
+        {
+          "name": "ForEachOldFile",
+          "type": "ForEach",
+          "path": "ForEachOldFile",
+          "container": null,
+          "branch": null,
+          "depth": 0,
+          "description": null,
+          "state": "Active",
+          "depends_on": [
+            {
+              "activity": "FilterOldFiles",
+              "conditions": [
+                "Succeeded"
+              ]
+            }
+          ],
+          "items": "@activity('FilterOldFiles').output.Value",
+          "is_sequential": true,
+          "batch_count": null,
+          "refs": {
+            "activities": [
+              "FilterOldFiles"
+            ]
+          },
+          "children": {
+            "loop": [
+              "ForEachOldFile/CopyToArchive",
+              "ForEachOldFile/DeleteOriginal"
+            ]
+          }
+        },
+        {
+          "name": "CopyToArchive",
+          "type": "Copy",
+          "path": "ForEachOldFile/CopyToArchive",
+          "container": "ForEachOldFile",
+          "branch": "loop",
+          "depth": 1,
+          "description": null,
+          "state": "Active",
+          "depends_on": [],
+          "policy": {
+            "timeout": "0.02:00:00",
+            "retry": 1,
+            "retry_interval_seconds": 60,
+            "secure_input": false,
+            "secure_output": false
+          },
+          "inputs": [
+            {
+              "dataset": "DS_Adls_RawFolder",
+              "parameters": [
+                {
+                  "name": "FolderPath",
+                  "value": "@concat('pos/', item().name)",
+                  "from": {
+                    "kind": "expression",
+                    "expression": "@concat('pos/', item().name)",
+                    "refs": {
+                      "item": true
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "dataset": "DS_Adls_Archive",
+              "parameters": [
+                {
+                  "name": "FolderPath",
+                  "value": "@concat('archive/pos/', item().name)",
+                  "from": {
+                    "kind": "expression",
+                    "expression": "@concat('archive/pos/', item().name)",
+                    "refs": {
+                      "item": true
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "source": {
+            "type": "BinarySource"
+          },
+          "sink": {
+            "type": "BinarySink"
+          },
+          "staging": false,
+          "refs": {
+            "item": true
+          }
+        },
+        {
+          "name": "DeleteOriginal",
+          "type": "Delete",
+          "path": "ForEachOldFile/DeleteOriginal",
+          "container": "ForEachOldFile",
+          "branch": "loop",
+          "depth": 1,
+          "description": null,
+          "state": "Active",
+          "depends_on": [
+            {
+              "activity": "CopyToArchive",
+              "conditions": [
+                "Succeeded"
+              ]
+            }
+          ],
+          "policy": {
+            "timeout": "0.02:00:00",
+            "retry": 1,
+            "retry_interval_seconds": 60,
+            "secure_input": false,
+            "secure_output": false
+          },
+          "dataset": {
+            "dataset": "DS_Adls_RawFolder",
+            "parameters": [
+              {
+                "name": "FolderPath",
+                "value": "@concat('pos/', item().name)",
+                "from": {
+                  "kind": "expression",
+                  "expression": "@concat('pos/', item().name)",
+                  "refs": {
+                    "item": true
+                  }
+                }
+              }
+            ]
+          },
+          "refs": {
+            "item": true
+          }
+        }
+      ],
+      "called_by": [],
+      "triggered_by": [
+        "TR_Weekly_Archive"
+      ],
+      "calls": []
+    },
+    "PL_Build_Dimensions": {
+      "file": "pipeline/PL_Build_Dimensions.json",
+      "description": "Builds customer, product and store dimensions in the warehouse.",
+      "folder": "Warehouse",
+      "concurrency": null,
+      "annotations": [],
+      "parameters": {},
+      "variables": {},
+      "top_level": [
+        "LoadDimCustomer",
+        "LoadDimProduct",
+        "MergeDimStore",
+        "CheckEnvironment"
+      ],
+      "activities": [
+        {
+          "name": "LoadDimCustomer",
+          "type": "ExecuteDataFlow",
+          "path": "LoadDimCustomer",
+          "container": null,
+          "branch": null,
+          "depth": 0,
+          "description": null,
+          "state": "Active",
+          "depends_on": [],
+          "policy": {
+            "timeout": "0.02:00:00",
+            "retry": 1,
+            "retry_interval_seconds": 60,
+            "secure_input": false,
+            "secure_output": false
+          },
+          "dataflow": "DF_Dim_Customer",
+          "dataflow_parameters": [],
+          "dataset_parameters": {
+            "srcEcom": [
+              {
+                "name": "SchemaName",
+                "value": "stg",
+                "from": {
+                  "kind": "constant",
+                  "value": "stg"
+                }
+              },
+              {
+                "name": "TableName",
+                "value": "EcomOrders",
+                "from": {
+                  "kind": "constant",
+                  "value": "EcomOrders"
+                }
+              }
+            ],
+            "srcPos": [
+              {
+                "name": "SchemaName",
+                "value": "stg",
+                "from": {
+                  "kind": "constant",
+                  "value": "stg"
+                }
+              },
+              {
+                "name": "TableName",
+                "value": "PosSales",
+                "from": {
+                  "kind": "constant",
+                  "value": "PosSales"
+                }
+              }
+            ],
+            "srcCurrentDim": [
+              {
+                "name": "SchemaName",
+                "value": "dw",
+                "from": {
+                  "kind": "constant",
+                  "value": "dw"
+                }
+              },
+              {
+                "name": "TableName",
+                "value": "DimCustomer",
+                "from": {
+                  "kind": "constant",
+                  "value": "DimCustomer"
+                }
+              }
+            ],
+            "sinkDimCustomer": [
+              {
+                "name": "SchemaName",
+                "value": "dw",
+                "from": {
+                  "kind": "constant",
+                  "value": "dw"
+                }
+              },
+              {
+                "name": "TableName",
+                "value": "DimCustomer",
+                "from": {
+                  "kind": "constant",
+                  "value": "DimCustomer"
+                }
+              }
+            ]
+          },
+          "compute": {
+            "core_count": 32,
+            "compute_type": "MemoryOptimized"
+          },
+          "refs": {}
+        },
+        {
+          "name": "LoadDimProduct",
+          "type": "SqlServerStoredProcedure",
+          "path": "LoadDimProduct",
+          "container": null,
+          "branch": null,
+          "depth": 0,
+          "description": null,
+          "state": "Active",
+          "depends_on": [],
+          "policy": {
+            "timeout": "0.02:00:00",
+            "retry": 1,
+            "retry_interval_seconds": 60,
+            "secure_input": false,
+            "secure_output": false
+          },
+          "linked_service": "LS_AzureSql_DW",
+          "procedure": "[dw].[usp_Load_DimProduct]",
+          "procedure_parameters": [],
+          "refs": {}
+        },
+        {
+          "name": "MergeDimStore",
+          "type": "Script",
+          "path": "MergeDimStore",
+          "container": null,
+          "branch": null,
+          "depth": 0,
+          "description": null,
+          "state": "Active",
+          "depends_on": [],
+          "policy": {
+            "timeout": "0.02:00:00",
+            "retry": 1,
+            "retry_interval_seconds": 60,
+            "secure_input": false,
+            "secure_output": false
+          },
+          "linked_service": "LS_AzureSql_DW",
+          "scripts": [
+            {
+              "type": "NonQuery",
+              "text": "MERGE dw.DimStore AS t USING stg.StoreMaster AS s ON t.StoreId = s.StoreId WHEN MATCHED THEN UPDATE SET t.StoreName = s.StoreName, t.Region = s.Region WHEN NOT MATCHED THEN INSERT (StoreId, StoreName, Region) VALUES (s.StoreId, s.StoreName, s.Region);"
+            }
+          ],
+          "refs": {}
+        },
+        {
+          "name": "CheckEnvironment",
+          "type": "Switch",
+          "path": "CheckEnvironment",
+          "container": null,
+          "branch": null,
+          "depth": 0,
+          "description": null,
+          "state": "Active",
+          "depends_on": [
+            {
+              "activity": "LoadDimCustomer",
+              "conditions": [
+                "Succeeded"
+              ]
+            },
+            {
+              "activity": "LoadDimProduct",
+              "conditions": [
+                "Succeeded"
+              ]
+            },
+            {
+              "activity": "MergeDimStore",
+              "conditions": [
+                "Succeeded"
+              ]
+            }
+          ],
+          "expression": "@pipeline().globalParameters.Environment",
+          "cases": [
+            "prod"
+          ],
+          "refs": {
+            "global_parameters": [
+              "Environment"
+            ]
+          },
+          "children": {
+            "case:prod": [
+              "CheckEnvironment/RefreshDimStats"
+            ],
+            "default": [
+              "CheckEnvironment/SkipStatsOutsideProd"
+            ]
+          }
+        },
+        {
+          "name": "RefreshDimStats",
+          "type": "Script",
+          "path": "CheckEnvironment/RefreshDimStats",
+          "container": "CheckEnvironment",
+          "branch": "case:prod",
+          "depth": 1,
+          "description": null,
+          "state": "Active",
+          "depends_on": [],
+          "policy": {
+            "timeout": "0.02:00:00",
+            "retry": 1,
+            "retry_interval_seconds": 60,
+            "secure_input": false,
+            "secure_output": false
+          },
+          "linked_service": "LS_AzureSql_DW",
+          "scripts": [
+            {
+              "type": "NonQuery",
+              "text": "UPDATE STATISTICS dw.DimCustomer; UPDATE STATISTICS dw.DimStore;"
+            }
+          ],
+          "refs": {}
+        },
+        {
+          "name": "SkipStatsOutsideProd",
+          "type": "Wait",
+          "path": "CheckEnvironment/SkipStatsOutsideProd",
+          "container": "CheckEnvironment",
+          "branch": "default",
+          "depth": 1,
+          "description": null,
+          "state": "Active",
+          "depends_on": [],
+          "wait_seconds": "1",
+          "refs": {}
+        }
+      ],
+      "called_by": [
+        {
+          "pipeline": "PL_Master_NightlyLoad",
+          "activity": "ExecBuildDimensions"
+        }
+      ],
+      "triggered_by": [
+        "TR_StoreMaster_FileArrived"
+      ],
+      "calls": []
+    },
+    "PL_Build_Sales_Facts": {
+      "file": "pipeline/PL_Build_Sales_Facts.json",
+      "description": "Loads dw.FactSales (full or incremental) and publishes the day's facts to the curated zone.",
+      "folder": "Warehouse",
+      "concurrency": null,
+      "annotations": [],
+      "parameters": {
+        "LoadDate": {
+          "type": "string",
+          "default": null,
+          "has_default": false,
+          "required": true,
+          "used_in": [
+            "IfFullReload/LoadFactIncremental (storedProcedureParameters.LoadDate)",
+            "CopyFactsToCurated (outputs dataset parameter FolderPath)",
+            "CopyFactsToCurated (source.sqlReaderQuery)"
+          ]
+        },
+        "ReloadMode": {
+          "type": "string",
+          "default": "incremental",
+          "has_default": true,
+          "required": false,
+          "used_in": [
+            "IfFullReload (expression)"
+          ]
+        }
+      },
+      "variables": {},
+      "top_level": [
+        "IfFullReload",
+        "CopyFactsToCurated",
+        "LogFactRows"
+      ],
+      "activities": [
+        {
+          "name": "IfFullReload",
+          "type": "IfCondition",
+          "path": "IfFullReload",
+          "container": null,
+          "branch": null,
+          "depth": 0,
+          "description": null,
+          "state": "Active",
+          "depends_on": [],
+          "expression": "@equals(pipeline().parameters.ReloadMode, 'full')",
+          "refs": {
+            "parameters": [
+              "ReloadMode"
+            ]
+          },
+          "children": {
+            "true": [
+              "IfFullReload/TruncateFactSales",
+              "IfFullReload/LoadFactFull"
+            ],
+            "false": [
+              "IfFullReload/LoadFactIncremental"
+            ]
+          }
+        },
+        {
+          "name": "TruncateFactSales",
+          "type": "Script",
+          "path": "IfFullReload/TruncateFactSales",
+          "container": "IfFullReload",
+          "branch": "true",
+          "depth": 1,
+          "description": null,
+          "state": "Active",
+          "depends_on": [],
+          "policy": {
+            "timeout": "0.02:00:00",
+            "retry": 1,
+            "retry_interval_seconds": 60,
+            "secure_input": false,
+            "secure_output": false
+          },
+          "linked_service": "LS_AzureSql_DW",
+          "scripts": [
+            {
+              "type": "NonQuery",
+              "text": "TRUNCATE TABLE dw.FactSales;"
+            }
+          ],
+          "refs": {}
+        },
+        {
+          "name": "LoadFactFull",
+          "type": "SqlServerStoredProcedure",
+          "path": "IfFullReload/LoadFactFull",
+          "container": "IfFullReload",
+          "branch": "true",
+          "depth": 1,
+          "description": null,
+          "state": "Active",
+          "depends_on": [
+            {
+              "activity": "TruncateFactSales",
+              "conditions": [
+                "Succeeded"
+              ]
+            }
+          ],
+          "policy": {
+            "timeout": "0.02:00:00",
+            "retry": 1,
+            "retry_interval_seconds": 60,
+            "secure_input": false,
+            "secure_output": false
+          },
+          "linked_service": "LS_AzureSql_DW",
+          "procedure": "[dw].[usp_Load_FactSales_Full]",
+          "procedure_parameters": [],
+          "refs": {}
+        },
+        {
+          "name": "LoadFactIncremental",
+          "type": "SqlServerStoredProcedure",
+          "path": "IfFullReload/LoadFactIncremental",
+          "container": "IfFullReload",
+          "branch": "false",
+          "depth": 1,
+          "description": null,
+          "state": "Active",
+          "depends_on": [],
+          "policy": {
+            "timeout": "0.02:00:00",
+            "retry": 1,
+            "retry_interval_seconds": 60,
+            "secure_input": false,
+            "secure_output": false
+          },
+          "linked_service": "LS_AzureSql_DW",
+          "procedure": "[dw].[usp_Load_FactSales_Incremental]",
+          "procedure_parameters": [
+            {
+              "name": "LoadDate",
+              "value": "@pipeline().parameters.LoadDate",
+              "from": {
+                "kind": "pipeline_parameter",
+                "expression": "@pipeline().parameters.LoadDate",
+                "name": "LoadDate"
+              }
+            }
+          ],
+          "refs": {
+            "parameters": [
+              "LoadDate"
+            ]
+          }
+        },
+        {
+          "name": "CopyFactsToCurated",
+          "type": "Copy",
+          "path": "CopyFactsToCurated",
+          "container": null,
+          "branch": null,
+          "depth": 0,
+          "description": null,
+          "state": "Active",
+          "depends_on": [
+            {
+              "activity": "IfFullReload",
+              "conditions": [
+                "Succeeded"
+              ]
+            },
+            {
+              "activity": "WaitForDims",
+              "conditions": [
+                "Succeeded"
+              ]
+            }
+          ],
+          "policy": {
+            "timeout": "0.02:00:00",
+            "retry": 1,
+            "retry_interval_seconds": 60,
+            "secure_input": false,
+            "secure_output": false
+          },
+          "inputs": [
+            {
+              "dataset": "DS_AzureSql_Table",
+              "parameters": [
+                {
+                  "name": "SchemaName",
+                  "value": "dw",
+                  "from": {
+                    "kind": "constant",
+                    "value": "dw"
+                  }
+                },
+                {
+                  "name": "TableName",
+                  "value": "FactSales",
+                  "from": {
+                    "kind": "constant",
+                    "value": "FactSales"
+                  }
+                }
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "dataset": "DS_Adls_Parquet",
+              "parameters": [
+                {
+                  "name": "Container",
+                  "value": "curated",
+                  "from": {
+                    "kind": "constant",
+                    "value": "curated"
+                  }
+                },
+                {
+                  "name": "FolderPath",
+                  "value": "@concat('sales/fact_sales/', pipeline().parameters.LoadDate)",
+                  "from": {
+                    "kind": "expression",
+                    "expression": "@concat('sales/fact_sales/', pipeline().parameters.LoadDate)",
+                    "refs": {
+                      "parameters": [
+                        "LoadDate"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "source": {
+            "type": "AzureSqlSource",
+            "query": "SELECT f.SaleDate, f.StoreKey, f.ProductKey, f.CustomerKey, f.Quantity, f.NetAmount FROM dw.FactSales f JOIN dw.DimStore s ON s.StoreKey = f.StoreKey WHERE f.SaleDate = '@{pipeline().parameters.LoadDate}'"
+          },
+          "sink": {
+            "type": "ParquetSink"
+          },
+          "staging": false,
+          "refs": {
+            "parameters": [
+              "LoadDate"
+            ]
+          }
+        },
+        {
+          "name": "LogFactRows",
+          "type": "SqlServerStoredProcedure",
+          "path": "LogFactRows",
+          "container": null,
+          "branch": null,
+          "depth": 0,
+          "description": null,
+          "state": "Active",
+          "depends_on": [
+            {
+              "activity": "CopyFactsToCurated",
+              "conditions": [
+                "Succeeded"
+              ]
+            }
+          ],
+          "policy": {
+            "timeout": "0.02:00:00",
+            "retry": 1,
+            "retry_interval_seconds": 60,
+            "secure_input": false,
+            "secure_output": false
+          },
+          "linked_service": "LS_AzureSql_DW",
+          "procedure": "[etl].[usp_LogStep]",
+          "procedure_parameters": [
+            {
+              "name": "Step",
+              "value": "fact-sales",
+              "from": {
+                "kind": "constant",
+                "value": "fact-sales"
+              }
+            },
+            {
+              "name": "Detail",
+              "value": "@string(activity('LoadFactIncremental').output)",
+              "from": {
+                "kind": "expression",
+                "expression": "@string(activity('LoadFactIncremental').output)",
+                "refs": {
+                  "activities": [
+                    "LoadFactIncremental"
+                  ]
+                }
+              }
+            }
+          ],
+          "refs": {
+            "activities": [
+              "LoadFactIncremental"
+            ]
+          }
+        }
+      ],
+      "called_by": [
+        {
+          "pipeline": "PL_Master_NightlyLoad",
+          "activity": "ExecBuildFacts"
+        }
+      ],
+      "triggered_by": [],
+      "calls": []
+    },
+    "PL_Customer_Merge": {
+      "file": "pipeline/PL_Customer_Merge.json",
+      "description": "Merges stg.CustomerChanges into dw.Customer and starts the sync again if the merge fails.",
+      "folder": "Customers",
+      "concurrency": null,
+      "annotations": [],
+      "parameters": {
+        "Attempt": {
+          "type": "int",
+          "default": null,
+          "has_default": false,
+          "required": true,
+          "used_in": [
+            "RetryWholeSync (parameters.Attempt)"
+          ]
+        }
+      },
+      "variables": {},
+      "top_level": [
+        "MergeCustomers",
+        "RetryWholeSync"
+      ],
+      "activities": [
+        {
+          "name": "MergeCustomers",
+          "type": "SqlServerStoredProcedure",
+          "path": "MergeCustomers",
+          "container": null,
+          "branch": null,
+          "depth": 0,
+          "description": null,
+          "state": "Active",
+          "depends_on": [],
+          "policy": {
+            "timeout": "0.02:00:00",
+            "retry": 1,
+            "retry_interval_seconds": 60,
+            "secure_input": false,
+            "secure_output": false
+          },
+          "linked_service": "LS_AzureSql_DW",
+          "procedure": "[dw].[usp_Merge_Customers]",
+          "procedure_parameters": [],
+          "refs": {}
+        },
+        {
+          "name": "RetryWholeSync",
+          "type": "ExecutePipeline",
+          "path": "RetryWholeSync",
+          "container": null,
+          "branch": null,
+          "depth": 0,
+          "description": null,
+          "state": "Active",
+          "depends_on": [
+            {
+              "activity": "MergeCustomers",
+              "conditions": [
+                "Failed"
+              ]
+            }
+          ],
+          "pipeline": "PL_Customer_Sync",
+          "wait_on_completion": true,
+          "parameters": [
+            {
+              "name": "Attempt",
+              "value": "@add(pipeline().parameters.Attempt, 1)",
+              "from": {
+                "kind": "expression",
+                "expression": "@add(pipeline().parameters.Attempt, 1)",
+                "refs": {
+                  "parameters": [
+                    "Attempt"
+                  ]
+                }
+              }
+            }
+          ],
+          "refs": {
+            "parameters": [
+              "Attempt"
+            ]
+          }
+        }
+      ],
+      "called_by": [
+        {
+          "pipeline": "PL_Customer_Sync",
+          "activity": "ExecMergeCustomers"
+        }
+      ],
+      "triggered_by": [],
+      "calls": [
+        "PL_Customer_Sync"
+      ]
+    },
+    "PL_Customer_Sync": {
+      "file": "pipeline/PL_Customer_Sync.json",
+      "description": "Hourly: pulls changed customers from the shop API, then merges them.",
+      "folder": "Customers",
+      "concurrency": null,
+      "annotations": [],
+      "parameters": {
+        "Attempt": {
+          "type": "int",
+          "default": 1,
+          "has_default": true,
+          "required": false,
+          "used_in": [
+            "ExecMergeCustomers (parameters.Attempt)"
+          ]
+        }
+      },
+      "variables": {},
+      "top_level": [
+        "CopyChangedCustomers",
+        "ExecMergeCustomers",
+        "LogSyncDone"
+      ],
+      "activities": [
+        {
+          "name": "CopyChangedCustomers",
+          "type": "Copy",
+          "path": "CopyChangedCustomers",
+          "container": null,
+          "branch": null,
+          "depth": 0,
+          "description": null,
+          "state": "Active",
+          "depends_on": [],
+          "policy": {
+            "timeout": "0.02:00:00",
+            "retry": 1,
+            "retry_interval_seconds": 60,
+            "secure_input": false,
+            "secure_output": false
+          },
+          "inputs": [
+            {
+              "dataset": "DS_Rest_Customers",
+              "parameters": [
+                {
+                  "name": "Since",
+                  "value": "@addHours(pipeline().TriggerTime, -1)",
+                  "from": {
+                    "kind": "expression",
+                    "expression": "@addHours(pipeline().TriggerTime, -1)",
+                    "refs": {
+                      "system": [
+                        "TriggerTime"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "dataset": "DS_AzureSql_Table",
+              "parameters": [
+                {
+                  "name": "SchemaName",
+                  "value": "stg",
+                  "from": {
+                    "kind": "constant",
+                    "value": "stg"
+                  }
+                },
+                {
+                  "name": "TableName",
+                  "value": "CustomerChanges",
+                  "from": {
+                    "kind": "constant",
+                    "value": "CustomerChanges"
+                  }
+                }
+              ]
+            }
+          ],
+          "source": {
+            "type": "RestSource"
+          },
+          "sink": {
+            "type": "AzureSqlSink",
+            "write_behavior": "upsert"
+          },
+          "staging": false,
+          "refs": {
+            "system": [
+              "TriggerTime"
+            ]
+          }
+        },
+        {
+          "name": "ExecMergeCustomers",
+          "type": "ExecutePipeline",
+          "path": "ExecMergeCustomers",
+          "container": null,
+          "branch": null,
+          "depth": 0,
+          "description": null,
+          "state": "Active",
+          "depends_on": [
+            {
+              "activity": "CopyChangedCustomers",
+              "conditions": [
+                "Succeeded"
+              ]
+            }
+          ],
+          "pipeline": "PL_Customer_Merge",
+          "wait_on_completion": false,
+          "parameters": [
+            {
+              "name": "Attempt",
+              "value": "@pipeline().parameters.Attempt",
+              "from": {
+                "kind": "pipeline_parameter",
+                "expression": "@pipeline().parameters.Attempt",
+                "name": "Attempt"
+              }
+            }
+          ],
+          "refs": {
+            "parameters": [
+              "Attempt"
+            ]
+          }
+        },
+        {
+          "name": "LogSyncDone",
+          "type": "SqlServerStoredProcedure",
+          "path": "LogSyncDone",
+          "container": null,
+          "branch": null,
+          "depth": 0,
+          "description": null,
+          "state": "Active",
+          "depends_on": [
+            {
+              "activity": "ExecMergeCustomers",
+              "conditions": [
+                "Succeeded"
+              ]
+            }
+          ],
+          "policy": {
+            "timeout": "0.02:00:00",
+            "retry": 1,
+            "retry_interval_seconds": 60,
+            "secure_input": false,
+            "secure_output": false
+          },
+          "linked_service": "LS_AzureSql_DW",
+          "procedure": "[etl].[usp_LogStep]",
+          "procedure_parameters": [
+            {
+              "name": "Step",
+              "value": "customer-sync",
+              "from": {
+                "kind": "constant",
+                "value": "customer-sync"
+              }
+            }
+          ],
+          "refs": {}
+        }
+      ],
+      "called_by": [
+        {
+          "pipeline": "PL_Customer_Merge",
+          "activity": "RetryWholeSync"
+        }
+      ],
+      "triggered_by": [
+        "TR_Hourly_CustomerSync"
+      ],
+      "calls": [
+        "PL_Customer_Merge"
+      ]
+    },
+    "PL_Export_Finance_Daily": {
+      "file": "pipeline/PL_Export_Finance_Daily.json",
+      "description": "Sends the daily store sales totals to the finance partner's SFTP.",
+      "folder": "Export",
+      "concurrency": null,
+      "annotations": [],
+      "parameters": {
+        "WindowStart": {
+          "type": "string",
+          "default": null,
+          "has_default": false,
+          "required": true,
+          "used_in": [
+            "CopySalesToFinance (outputs dataset parameter FileName)",
+            "CopySalesToFinance (source.sqlReaderQuery)"
+          ]
+        },
+        "WindowEnd": {
+          "type": "string",
+          "default": null,
+          "has_default": false,
+          "required": true,
+          "used_in": [
+            "CopySalesToFinance (source.sqlReaderQuery)"
+          ]
+        }
+      },
+      "variables": {},
+      "top_level": [
+        "CopySalesToFinance"
+      ],
+      "activities": [
+        {
+          "name": "CopySalesToFinance",
+          "type": "Copy",
+          "path": "CopySalesToFinance",
+          "container": null,
+          "branch": null,
+          "depth": 0,
+          "description": null,
+          "state": "Active",
+          "depends_on": [],
+          "policy": {
+            "timeout": "0.02:00:00",
+            "retry": 1,
+            "retry_interval_seconds": 60,
+            "secure_input": false,
+            "secure_output": false
+          },
+          "inputs": [
+            {
+              "dataset": "DS_AzureSql_Table",
+              "parameters": [
+                {
+                  "name": "SchemaName",
+                  "value": "dw",
+                  "from": {
+                    "kind": "constant",
+                    "value": "dw"
+                  }
+                },
+                {
+                  "name": "TableName",
+                  "value": "vw_DailySales",
+                  "from": {
+                    "kind": "constant",
+                    "value": "vw_DailySales"
+                  }
+                }
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "dataset": "DS_Sftp_FinanceExport",
+              "parameters": [
+                {
+                  "name": "FileName",
+                  "value": "@concat(pipeline().globalParameters.FinanceFilePrefix, formatDateTime(pipeline().parameters.WindowStart, 'yyyyMMdd'), '.txt')",
+                  "from": {
+                    "kind": "expression",
+                    "expression": "@concat(pipeline().globalParameters.FinanceFilePrefix, formatDateTime(pipeline().parameters.WindowStart, 'yyyyMMdd'), '.txt')",
+                    "refs": {
+                      "parameters": [
+                        "WindowStart"
+                      ],
+                      "global_parameters": [
+                        "FinanceFilePrefix"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "source": {
+            "type": "AzureSqlSource",
+            "query": "SELECT SaleDate, StoreId, SUM(NetAmount) AS NetAmount FROM dw.vw_DailySales WHERE SaleDate >= '@{pipeline().parameters.WindowStart}' AND SaleDate < '@{pipeline().parameters.WindowEnd}' GROUP BY SaleDate, StoreId"
+          },
+          "sink": {
+            "type": "DelimitedTextSink"
+          },
+          "staging": false,
+          "refs": {
+            "parameters": [
+              "WindowStart",
+              "WindowEnd"
+            ],
+            "global_parameters": [
+              "FinanceFilePrefix"
+            ]
+          }
+        }
+      ],
+      "called_by": [],
+      "triggered_by": [
+        "TR_Finance_Daily_Window"
+      ],
+      "calls": []
+    },
+    "PL_Ingest_Ecom_Orders": {
+      "file": "pipeline/PL_Ingest_Ecom_Orders.json",
+      "description": "Pulls changed web orders from the shop API into the lake, then cleans them into stg.EcomOrders.",
+      "folder": "Ingest",
+      "concurrency": null,
+      "annotations": [],
+      "parameters": {
+        "LoadDate": {
+          "type": "string",
+          "default": null,
+          "has_default": false,
+          "required": true,
+          "used_in": [
+            "CopyOrdersToLake (inputs dataset parameter Since)",
+            "CopyOrdersToLake (outputs dataset parameter FolderPath)",
+            "IfAnyOrders/CleanOrders (dataflow.datasetParameters.srcOrders.FolderPath)"
+          ]
+        }
+      },
+      "variables": {},
+      "top_level": [
+        "CopyOrdersToLake",
+        "IfAnyOrders"
+      ],
+      "activities": [
+        {
+          "name": "CopyOrdersToLake",
+          "type": "Copy",
+          "path": "CopyOrdersToLake",
+          "container": null,
+          "branch": null,
+          "depth": 0,
+          "description": null,
+          "state": "Active",
+          "depends_on": [],
+          "policy": {
+            "timeout": "0.02:00:00",
+            "retry": 1,
+            "retry_interval_seconds": 60,
+            "secure_input": false,
+            "secure_output": false
+          },
+          "inputs": [
+            {
+              "dataset": "DS_Rest_EcomOrders",
+              "parameters": [
+                {
+                  "name": "Since",
+                  "value": "@pipeline().parameters.LoadDate",
+                  "from": {
+                    "kind": "pipeline_parameter",
+                    "expression": "@pipeline().parameters.LoadDate",
+                    "name": "LoadDate"
+                  }
+                }
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "dataset": "DS_Adls_Parquet",
+              "parameters": [
+                {
+                  "name": "FolderPath",
+                  "value": "@concat('ecom/orders/', pipeline().parameters.Channel, '/', pipeline().parameters.LoadDate)",
+                  "from": {
+                    "kind": "expression",
+                    "expression": "@concat('ecom/orders/', pipeline().parameters.Channel, '/', pipeline().parameters.LoadDate)",
+                    "refs": {
+                      "parameters": [
+                        "Channel",
+                        "LoadDate"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "source": {
+            "type": "RestSource"
+          },
+          "sink": {
+            "type": "ParquetSink"
+          },
+          "staging": false,
+          "refs": {
+            "parameters": [
+              "LoadDate",
+              "Channel"
+            ]
+          }
+        },
+        {
+          "name": "IfAnyOrders",
+          "type": "IfCondition",
+          "path": "IfAnyOrders",
+          "container": null,
+          "branch": null,
+          "depth": 0,
+          "description": null,
+          "state": "Active",
+          "depends_on": [
+            {
+              "activity": "CopyOrdersToLake",
+              "conditions": [
+                "Succeeded"
+              ]
+            }
+          ],
+          "expression": "@greater(activity('CopyOrdersToLake').output.rowsCopied, 0)",
+          "refs": {
+            "activities": [
+              "CopyOrdersToLake"
+            ]
+          },
+          "children": {
+            "true": [
+              "IfAnyOrders/CleanOrders"
+            ],
+            "false": [
+              "IfAnyOrders/NoOrdersWait"
+            ]
+          }
+        },
+        {
+          "name": "CleanOrders",
+          "type": "ExecuteDataFlow",
+          "path": "IfAnyOrders/CleanOrders",
+          "container": "IfAnyOrders",
+          "branch": "true",
+          "depth": 1,
+          "description": null,
+          "state": "Active",
+          "depends_on": [],
+          "policy": {
+            "timeout": "0.02:00:00",
+            "retry": 1,
+            "retry_interval_seconds": 60,
+            "secure_input": false,
+            "secure_output": false
+          },
+          "dataflow": "DF_Clean_Ecom_Orders",
+          "dataflow_parameters": [],
+          "dataset_parameters": {
+            "srcOrders": [
+              {
+                "name": "FolderPath",
+                "value": "@concat('ecom/orders/', pipeline().parameters.LoadDate)",
+                "from": {
+                  "kind": "expression",
+                  "expression": "@concat('ecom/orders/', pipeline().parameters.LoadDate)",
+                  "refs": {
+                    "parameters": [
+                      "LoadDate"
+                    ]
+                  }
+                }
+              }
+            ],
+            "sinkStgOrders": [
+              {
+                "name": "SchemaName",
+                "value": "stg",
+                "from": {
+                  "kind": "constant",
+                  "value": "stg"
+                }
+              },
+              {
+                "name": "TableName",
+                "value": "EcomOrders",
+                "from": {
+                  "kind": "constant",
+                  "value": "EcomOrders"
+                }
+              }
+            ]
+          },
+          "compute": {
+            "core_count": 16,
+            "compute_type": "General"
+          },
+          "refs": {
+            "parameters": [
+              "LoadDate"
+            ]
+          }
+        },
+        {
+          "name": "NoOrdersWait",
+          "type": "Wait",
+          "path": "IfAnyOrders/NoOrdersWait",
+          "container": "IfAnyOrders",
+          "branch": "false",
+          "depth": 1,
+          "description": null,
+          "state": "Active",
+          "depends_on": [],
+          "wait_seconds": "1",
+          "refs": {}
+        }
+      ],
+      "called_by": [
+        {
+          "pipeline": "PL_Master_NightlyLoad",
+          "activity": "ExecIngestEcom"
+        }
+      ],
+      "triggered_by": [],
+      "calls": []
+    },
+    "PL_Ingest_POS_Sales": {
+      "file": "pipeline/PL_Ingest_POS_Sales.json",
+      "description": "Copies each active store's daily POS file from SFTP into stg.PosSales.",
+      "folder": "Ingest",
+      "concurrency": null,
+      "annotations": [],
+      "parameters": {
+        "LoadDate": {
+          "type": "string",
+          "default": null,
+          "has_default": false,
+          "required": true,
+          "used_in": [
+            "ForEachStore/CopyStoreSales (inputs dataset parameter LoadDate)",
+            "ForEachStore/CopyStoreSales (sink.preCopyScript)"
+          ]
+        },
+        "StoreGroup": {
+          "type": "string",
+          "default": "all",
+          "has_default": true,
+          "required": false,
+          "used_in": [
+            "GetStoreList (source.sqlReaderQuery)"
+          ]
+        }
+      },
+      "variables": {
+        "LastStore": {
+          "type": "String",
+          "default": null
+        }
+      },
+      "top_level": [
+        "GetStoreList",
+        "ForEachStore",
+        "LogStoreCount"
+      ],
+      "activities": [
+        {
+          "name": "GetStoreList",
+          "type": "Lookup",
+          "path": "GetStoreList",
+          "container": null,
+          "branch": null,
+          "depth": 0,
+          "description": null,
+          "state": "Active",
+          "depends_on": [],
+          "policy": {
+            "timeout": "0.02:00:00",
+            "retry": 1,
+            "retry_interval_seconds": 60,
+            "secure_input": false,
+            "secure_output": false
+          },
+          "dataset": {
+            "dataset": "DS_AzureSql_Config",
+            "parameters": []
+          },
+          "source": {
+            "type": "AzureSqlSource",
+            "query": "SELECT StoreId, Region FROM config.StoreList WHERE IsActive = 1 AND ('@{pipeline().parameters.StoreGroup}' = 'all' OR StoreGroup = '@{pipeline().parameters.StoreGroup}')"
+          },
+          "first_row_only": false,
+          "refs": {
+            "parameters": [
+              "StoreGroup"
+            ]
+          }
+        },
+        {
+          "name": "ForEachStore",
+          "type": "ForEach",
+          "path": "ForEachStore",
+          "container": null,
+          "branch": null,
+          "depth": 0,
+          "description": null,
+          "state": "Active",
+          "depends_on": [
+            {
+              "activity": "GetStoreList",
+              "conditions": [
+                "Succeeded"
+              ]
+            }
+          ],
+          "items": "@activity('GetStoreList').output.value",
+          "is_sequential": false,
+          "batch_count": 8,
+          "refs": {
+            "activities": [
+              "GetStoreList"
+            ]
+          },
+          "children": {
+            "loop": [
+              "ForEachStore/CopyStoreSales",
+              "ForEachStore/SetLastStore"
+            ]
+          }
+        },
+        {
+          "name": "CopyStoreSales",
+          "type": "Copy",
+          "path": "ForEachStore/CopyStoreSales",
+          "container": "ForEachStore",
+          "branch": "loop",
+          "depth": 1,
+          "description": null,
+          "state": "Active",
+          "depends_on": [],
+          "policy": {
+            "timeout": "0.02:00:00",
+            "retry": 1,
+            "retry_interval_seconds": 60,
+            "secure_input": false,
+            "secure_output": false
+          },
+          "inputs": [
+            {
+              "dataset": "DS_Sftp_PosFile",
+              "parameters": [
+                {
+                  "name": "StoreId",
+                  "value": "@item().StoreId",
+                  "from": {
+                    "kind": "item",
+                    "expression": "@item().StoreId",
+                    "field": "StoreId"
+                  }
+                },
+                {
+                  "name": "LoadDate",
+                  "value": "@pipeline().parameters.LoadDate",
+                  "from": {
+                    "kind": "pipeline_parameter",
+                    "expression": "@pipeline().parameters.LoadDate",
+                    "name": "LoadDate"
+                  }
+                }
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "dataset": "DS_AzureSql_Table",
+              "parameters": [
+                {
+                  "name": "SchemaName",
+                  "value": "stg",
+                  "from": {
+                    "kind": "constant",
+                    "value": "stg"
+                  }
+                },
+                {
+                  "name": "TableName",
+                  "value": "PosSales",
+                  "from": {
+                    "kind": "constant",
+                    "value": "PosSales"
+                  }
+                }
+              ]
+            }
+          ],
+          "source": {
+            "type": "DelimitedTextSource"
+          },
+          "sink": {
+            "type": "AzureSqlSink",
+            "write_behavior": "insert",
+            "pre_copy_script": "DELETE FROM stg.PosSales WHERE StoreId = '@{item().StoreId}' AND SaleDate = '@{pipeline().parameters.LoadDate}'"
+          },
+          "staging": false,
+          "refs": {
+            "item": true,
+            "parameters": [
+              "LoadDate"
+            ]
+          }
+        },
+        {
+          "name": "SetLastStore",
+          "type": "SetVariable",
+          "path": "ForEachStore/SetLastStore",
+          "container": "ForEachStore",
+          "branch": "loop",
+          "depth": 1,
+          "description": null,
+          "state": "Active",
+          "depends_on": [
+            {
+              "activity": "CopyStoreSales",
+              "conditions": [
+                "Succeeded"
+              ]
+            }
+          ],
+          "variable": "LastStore",
+          "value": "@item().StoreId",
+          "set_pipeline_return": false,
+          "refs": {
+            "item": true
+          }
+        },
+        {
+          "name": "LogStoreCount",
+          "type": "SqlServerStoredProcedure",
+          "path": "LogStoreCount",
+          "container": null,
+          "branch": null,
+          "depth": 0,
+          "description": null,
+          "state": "Active",
+          "depends_on": [
+            {
+              "activity": "ForEachStore",
+              "conditions": [
+                "Succeeded"
+              ]
+            }
+          ],
+          "policy": {
+            "timeout": "0.02:00:00",
+            "retry": 1,
+            "retry_interval_seconds": 60,
+            "secure_input": false,
+            "secure_output": false
+          },
+          "linked_service": "LS_AzureSql_DW",
+          "procedure": "[etl].[usp_LogStep]",
+          "procedure_parameters": [
+            {
+              "name": "Step",
+              "value": "pos-ingest",
+              "from": {
+                "kind": "constant",
+                "value": "pos-ingest"
+              }
+            },
+            {
+              "name": "Detail",
+              "value": "@concat('stores=', string(activity('GetStoreList').output.count), ' last=', variables('LastStore'))",
+              "from": {
+                "kind": "expression",
+                "expression": "@concat('stores=', string(activity('GetStoreList').output.count), ' last=', variables('LastStore'))",
+                "refs": {
+                  "variables": [
+                    "LastStore"
+                  ],
+                  "activities": [
+                    "GetStoreList"
+                  ]
+                }
+              }
+            }
+          ],
+          "refs": {
+            "variables": [
+              "LastStore"
+            ],
+            "activities": [
+              "GetStoreList"
+            ]
+          }
+        }
+      ],
+      "called_by": [
+        {
+          "pipeline": "PL_Master_NightlyLoad",
+          "activity": "ExecIngestPOS"
+        }
+      ],
+      "triggered_by": [],
+      "calls": []
+    },
+    "PL_Legacy_Promo_Load": {
+      "file": "pipeline/PL_Legacy_Promo_Load.json",
+      "description": "Copies the promotions calendar from the old promo database. Not scheduled since the 2025 cutover.",
+      "folder": "Legacy",
+      "concurrency": null,
+      "annotations": [],
+      "parameters": {
+        "Season": {
+          "type": "string",
+          "default": "2025-Q4",
+          "has_default": true,
+          "required": false,
+          "used_in": []
+        }
+      },
+      "variables": {},
+      "top_level": [
+        "CopyPromoCalendar"
+      ],
+      "activities": [
+        {
+          "name": "CopyPromoCalendar",
+          "type": "Copy",
+          "path": "CopyPromoCalendar",
+          "container": null,
+          "branch": null,
+          "depth": 0,
+          "description": null,
+          "state": "Active",
+          "depends_on": [],
+          "policy": {
+            "timeout": "0.02:00:00",
+            "retry": 1,
+            "retry_interval_seconds": 60,
+            "secure_input": false,
+            "secure_output": false
+          },
+          "inputs": [
+            {
+              "dataset": "DS_Legacy_Promo",
+              "parameters": []
+            }
+          ],
+          "outputs": [
+            {
+              "dataset": "DS_AzureSql_Table",
+              "parameters": [
+                {
+                  "name": "SchemaName",
+                  "value": "stg",
+                  "from": {
+                    "kind": "constant",
+                    "value": "stg"
+                  }
+                },
+                {
+                  "name": "TableName",
+                  "value": "PromoCalendar",
+                  "from": {
+                    "kind": "constant",
+                    "value": "PromoCalendar"
+                  }
+                }
+              ]
+            }
+          ],
+          "source": {
+            "type": "SqlServerSource"
+          },
+          "sink": {
+            "type": "AzureSqlSink",
+            "write_behavior": "insert",
+            "pre_copy_script": "TRUNCATE TABLE stg.PromoCalendar"
+          },
+          "staging": false,
+          "refs": {}
+        }
+      ],
+      "called_by": [],
+      "triggered_by": [],
+      "calls": []
+    },
+    "PL_Master_NightlyLoad": {
+      "file": "pipeline/PL_Master_NightlyLoad.json",
+      "description": "Nightly load: ingest store and web sales, refresh inventory, then build dimensions and facts.",
+      "folder": "Orchestration",
+      "concurrency": 1,
+      "annotations": [],
+      "parameters": {},
+      "variables": {
+        "RunDate": {
+          "type": "String",
+          "default": null
+        }
+      },
+      "top_level": [
+        "SetRunDate",
+        "ExecIngestPOS",
+        "ExecIngestEcom",
+        "ExecRefreshInventory",
+        "ExecBuildDimensions",
+        "ExecBuildFacts",
+        "NotifyFailure",
+        "LogRunEnd"
+      ],
+      "activities": [
+        {
+          "name": "SetRunDate",
+          "type": "SetVariable",
+          "path": "SetRunDate",
+          "container": null,
+          "branch": null,
+          "depth": 0,
+          "description": null,
+          "state": "Active",
+          "depends_on": [],
+          "variable": "RunDate",
+          "value": "@formatDateTime(addDays(pipeline().TriggerTime, -1), 'yyyy-MM-dd')",
+          "set_pipeline_return": false,
+          "refs": {
+            "system": [
+              "TriggerTime"
+            ]
+          }
+        },
+        {
+          "name": "ExecIngestPOS",
+          "type": "ExecutePipeline",
+          "path": "ExecIngestPOS",
+          "container": null,
+          "branch": null,
+          "depth": 0,
+          "description": null,
+          "state": "Active",
+          "depends_on": [
+            {
+              "activity": "SetRunDate",
+              "conditions": [
+                "Succeeded"
+              ]
+            }
+          ],
+          "pipeline": "PL_Ingest_POS_Sales",
+          "wait_on_completion": true,
+          "parameters": [
+            {
+              "name": "LoadDate",
+              "value": "@variables('RunDate')",
+              "from": {
+                "kind": "variable",
+                "expression": "@variables('RunDate')",
+                "name": "RunDate"
+              }
+            },
+            {
+              "name": "StoreGroup",
+              "value": "@pipeline().globalParameters.DefaultStoreGroup",
+              "from": {
+                "kind": "global_parameter",
+                "expression": "@pipeline().globalParameters.DefaultStoreGroup",
+                "name": "DefaultStoreGroup"
+              }
+            }
+          ],
+          "refs": {
+            "variables": [
+              "RunDate"
+            ],
+            "global_parameters": [
+              "DefaultStoreGroup"
+            ]
+          }
+        },
+        {
+          "name": "ExecIngestEcom",
+          "type": "ExecutePipeline",
+          "path": "ExecIngestEcom",
+          "container": null,
+          "branch": null,
+          "depth": 0,
+          "description": null,
+          "state": "Active",
+          "depends_on": [
+            {
+              "activity": "SetRunDate",
+              "conditions": [
+                "Succeeded"
+              ]
+            }
+          ],
+          "pipeline": "PL_Ingest_Ecom_Orders",
+          "wait_on_completion": true,
+          "parameters": [
+            {
+              "name": "LoadDate",
+              "value": "@variables('RunDate')",
+              "from": {
+                "kind": "variable",
+                "expression": "@variables('RunDate')",
+                "name": "RunDate"
+              }
+            }
+          ],
+          "refs": {
+            "variables": [
+              "RunDate"
+            ]
+          }
+        },
+        {
+          "name": "ExecRefreshInventory",
+          "type": "ExecutePipeline",
+          "path": "ExecRefreshInventory",
+          "container": null,
+          "branch": null,
+          "depth": 0,
+          "description": null,
+          "state": "Active",
+          "depends_on": [
+            {
+              "activity": "SetRunDate",
+              "conditions": [
+                "Succeeded"
+              ]
+            }
+          ],
+          "pipeline": "PL_Refresh_Inventory",
+          "wait_on_completion": true,
+          "parameters": [
+            {
+              "name": "LoadDate",
+              "value": "@variables('RunDate')",
+              "from": {
+                "kind": "variable",
+                "expression": "@variables('RunDate')",
+                "name": "RunDate"
+              }
+            }
+          ],
+          "refs": {
+            "variables": [
+              "RunDate"
+            ]
+          }
+        },
+        {
+          "name": "ExecBuildDimensions",
+          "type": "ExecutePipeline",
+          "path": "ExecBuildDimensions",
+          "container": null,
+          "branch": null,
+          "depth": 0,
+          "description": null,
+          "state": "Active",
+          "depends_on": [
+            {
+              "activity": "ExecIngestPOS",
+              "conditions": [
+                "Succeeded"
+              ]
+            },
+            {
+              "activity": "ExecIngestEcom",
+              "conditions": [
+                "Succeeded"
+              ]
+            }
+          ],
+          "pipeline": "PL_Build_Dimensions",
+          "wait_on_completion": true,
+          "parameters": [],
+          "refs": {}
+        },
+        {
+          "name": "ExecBuildFacts",
+          "type": "ExecutePipeline",
+          "path": "ExecBuildFacts",
+          "container": null,
+          "branch": null,
+          "depth": 0,
+          "description": null,
+          "state": "Active",
+          "depends_on": [
+            {
+              "activity": "ExecBuildDimensions",
+              "conditions": [
+                "Succeeded"
+              ]
+            },
+            {
+              "activity": "ExecRefreshInventory",
+              "conditions": [
+                "Succeeded"
+              ]
+            }
+          ],
+          "pipeline": "PL_Build_Sales_Facts",
+          "wait_on_completion": true,
+          "parameters": [
+            {
+              "name": "LoadDate",
+              "value": "@variables('RunDate')",
+              "from": {
+                "kind": "variable",
+                "expression": "@variables('RunDate')",
+                "name": "RunDate"
+              }
+            }
+          ],
+          "refs": {
+            "variables": [
+              "RunDate"
+            ]
+          }
+        },
+        {
+          "name": "NotifyFailure",
+          "type": "WebActivity",
+          "path": "NotifyFailure",
+          "container": null,
+          "branch": null,
+          "depth": 0,
+          "description": null,
+          "state": "Active",
+          "depends_on": [
+            {
+              "activity": "ExecIngestPOS",
+              "conditions": [
+                "Failed"
+              ]
+            },
+            {
+              "activity": "ExecIngestEcom",
+              "conditions": [
+                "Failed"
+              ]
+            },
+            {
+              "activity": "ExecBuildFacts",
+              "conditions": [
+                "Failed"
+              ]
+            }
+          ],
+          "policy": {
+            "timeout": "0.02:00:00",
+            "retry": 1,
+            "retry_interval_seconds": 60,
+            "secure_input": false,
+            "secure_output": false
+          },
+          "method": "POST",
+          "url": "@pipeline().globalParameters.AlertWebhookUrl",
+          "refs": {
+            "global_parameters": [
+              "AlertWebhookUrl"
+            ],
+            "system": [
+              "Pipeline",
+              "RunId"
+            ]
+          }
+        },
+        {
+          "name": "LogRunEnd",
+          "type": "SqlServerStoredProcedure",
+          "path": "LogRunEnd",
+          "container": null,
+          "branch": null,
+          "depth": 0,
+          "description": null,
+          "state": "Active",
+          "depends_on": [
+            {
+              "activity": "ExecBuildFacts",
+              "conditions": [
+                "Completed"
+              ]
+            }
+          ],
+          "policy": {
+            "timeout": "0.02:00:00",
+            "retry": 1,
+            "retry_interval_seconds": 60,
+            "secure_input": false,
+            "secure_output": false
+          },
+          "linked_service": "LS_AzureSql_DW",
+          "procedure": "[etl].[usp_LogRunEnd]",
+          "procedure_parameters": [
+            {
+              "name": "RunId",
+              "value": "@pipeline().RunId",
+              "from": {
+                "kind": "system",
+                "expression": "@pipeline().RunId",
+                "name": "RunId"
+              }
+            },
+            {
+              "name": "LoadDate",
+              "value": "@variables('RunDate')",
+              "from": {
+                "kind": "variable",
+                "expression": "@variables('RunDate')",
+                "name": "RunDate"
+              }
+            },
+            {
+              "name": "Status",
+              "value": "@activity('ExecBuildFacts').Status",
+              "from": {
+                "kind": "activity_output",
+                "expression": "@activity('ExecBuildFacts').Status",
+                "name": "ExecBuildFacts"
+              }
+            }
+          ],
+          "refs": {
+            "system": [
+              "RunId"
+            ],
+            "variables": [
+              "RunDate"
+            ],
+            "activities": [
+              "ExecBuildFacts"
+            ]
+          }
+        }
+      ],
+      "called_by": [],
+      "triggered_by": [
+        "TR_Nightly_0200"
+      ],
+      "calls": [
+        "PL_Ingest_POS_Sales",
+        "PL_Ingest_Ecom_Orders",
+        "PL_Refresh_Inventory",
+        "PL_Build_Dimensions",
+        "PL_Build_Sales_Facts"
+      ]
+    },
+    "PL_Refresh_Inventory": {
+      "file": "pipeline/PL_Refresh_Inventory.json",
+      "description": "Waits for the warehouse system's stock snapshot, then copies stock levels into stg.Inventory.",
+      "folder": "Ingest",
+      "concurrency": null,
+      "annotations": [],
+      "parameters": {
+        "WarehouseId": {
+          "type": "string",
+          "default": null,
+          "has_default": false,
+          "required": true,
+          "used_in": [
+            "WaitForWmsSnapshot/CheckSnapshotStatus (url)",
+            "CopyStockLevels (source.sqlReaderQuery)"
+          ]
+        },
+        "LoadDate": {
+          "type": "string",
+          "default": null,
+          "has_default": false,
+          "required": true,
+          "used_in": []
+        }
+      },
+      "variables": {},
+      "top_level": [
+        "WaitForWmsSnapshot",
+        "CopyStockLevels"
+      ],
+      "activities": [
+        {
+          "name": "WaitForWmsSnapshot",
+          "type": "Until",
+          "path": "WaitForWmsSnapshot",
+          "container": null,
+          "branch": null,
+          "depth": 0,
+          "description": null,
+          "state": "Active",
+          "depends_on": [],
+          "expression": "@equals(activity('CheckSnapshotStatus').output.status, 'ready')",
+          "timeout": "0.01:00:00",
+          "refs": {
+            "activities": [
+              "CheckSnapshotStatus"
+            ]
+          },
+          "children": {
+            "loop": [
+              "WaitForWmsSnapshot/CheckSnapshotStatus",
+              "WaitForWmsSnapshot/PauseBeforeRetry"
+            ]
+          }
+        },
+        {
+          "name": "CheckSnapshotStatus",
+          "type": "WebActivity",
+          "path": "WaitForWmsSnapshot/CheckSnapshotStatus",
+          "container": "WaitForWmsSnapshot",
+          "branch": "loop",
+          "depth": 1,
+          "description": null,
+          "state": "Active",
+          "depends_on": [],
+          "policy": {
+            "timeout": "0.02:00:00",
+            "retry": 1,
+            "retry_interval_seconds": 60,
+            "secure_input": false,
+            "secure_output": false
+          },
+          "method": "GET",
+          "url": "@concat('https://wms-status.larkspur-retail.example/snapshots/', pipeline().parameters.WarehouseId)",
+          "refs": {
+            "parameters": [
+              "WarehouseId"
+            ]
+          }
+        },
+        {
+          "name": "PauseBeforeRetry",
+          "type": "Wait",
+          "path": "WaitForWmsSnapshot/PauseBeforeRetry",
+          "container": "WaitForWmsSnapshot",
+          "branch": "loop",
+          "depth": 1,
+          "description": null,
+          "state": "Active",
+          "depends_on": [
+            {
+              "activity": "CheckSnapshotStatus",
+              "conditions": [
+                "Succeeded"
+              ]
+            }
+          ],
+          "wait_seconds": "120",
+          "refs": {}
+        },
+        {
+          "name": "CopyStockLevels",
+          "type": "Copy",
+          "path": "CopyStockLevels",
+          "container": null,
+          "branch": null,
+          "depth": 0,
+          "description": null,
+          "state": "Active",
+          "depends_on": [
+            {
+              "activity": "WaitForWmsSnapshot",
+              "conditions": [
+                "Succeeded"
+              ]
+            }
+          ],
+          "policy": {
+            "timeout": "0.02:00:00",
+            "retry": 1,
+            "retry_interval_seconds": 60,
+            "secure_input": false,
+            "secure_output": false
+          },
+          "inputs": [
+            {
+              "dataset": "DS_OnPrem_WMS_Query",
+              "parameters": []
+            }
+          ],
+          "outputs": [
+            {
+              "dataset": "DS_AzureSql_Table",
+              "parameters": [
+                {
+                  "name": "SchemaName",
+                  "value": "stg",
+                  "from": {
+                    "kind": "constant",
+                    "value": "stg"
+                  }
+                },
+                {
+                  "name": "TableName",
+                  "value": "Inventory",
+                  "from": {
+                    "kind": "constant",
+                    "value": "Inventory"
+                  }
+                }
+              ]
+            }
+          ],
+          "source": {
+            "type": "SqlServerSource",
+            "query": "SELECT WarehouseId, Sku, OnHand, Reserved, SnapshotTime FROM wms.StockLevel WHERE WarehouseId = @{pipeline().parameters.WarehouseId}"
+          },
+          "sink": {
+            "type": "AzureSqlSink",
+            "write_behavior": "upsert"
+          },
+          "staging": false,
+          "refs": {
+            "parameters": [
+              "WarehouseId"
+            ]
+          }
+        }
+      ],
+      "called_by": [
+        {
+          "pipeline": "PL_Master_NightlyLoad",
+          "activity": "ExecRefreshInventory"
+        }
+      ],
+      "triggered_by": [],
+      "calls": []
+    }
+  },
+  "triggers": {
+    "TR_Finance_Daily_Window": {
+      "file": "trigger/TR_Finance_Daily_Window.json",
+      "type": "TumblingWindowTrigger",
+      "runtime_state": "Started",
+      "description": null,
+      "schedule": {
+        "frequency": "Hour",
+        "interval": 24,
+        "startTime": "2026-01-01T09:00:00Z",
+        "delay": "00:30:00",
+        "maxConcurrency": 1
+      },
+      "pipelines": [
+        {
+          "pipeline": "PL_Export_Finance_Daily",
+          "parameters": [
+            {
+              "name": "WindowStrat",
+              "value": "@trigger().outputs.windowStartTime",
+              "from": {
+                "kind": "trigger",
+                "expression": "@trigger().outputs.windowStartTime",
+                "name": "outputs.windowStartTime"
+              }
+            },
+            {
+              "name": "WindowEnd",
+              "value": "@trigger().outputs.windowEndTime",
+              "from": {
+                "kind": "trigger",
+                "expression": "@trigger().outputs.windowEndTime",
+                "name": "outputs.windowEndTime"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "TR_Hourly_CustomerSync": {
+      "file": "trigger/TR_Hourly_CustomerSync.json",
+      "type": "ScheduleTrigger",
+      "runtime_state": "Started",
+      "description": null,
+      "schedule": {
+        "frequency": "Hour",
+        "interval": 1,
+        "startTime": "2026-01-01T00:15:00Z",
+        "timeZone": "UTC"
+      },
+      "pipelines": [
+        {
+          "pipeline": "PL_Customer_Sync",
+          "parameters": []
+        }
+      ]
+    },
+    "TR_Nightly_0200": {
+      "file": "trigger/TR_Nightly_0200.json",
+      "type": "ScheduleTrigger",
+      "runtime_state": "Started",
+      "description": null,
+      "schedule": {
+        "frequency": "Day",
+        "interval": 1,
+        "startTime": "2026-01-01T02:00:00",
+        "timeZone": "Pacific Standard Time",
+        "schedule": {
+          "hours": [
+            2
+          ],
+          "minutes": [
+            0
+          ]
+        }
+      },
+      "pipelines": [
+        {
+          "pipeline": "PL_Master_NightlyLoad",
+          "parameters": []
+        }
+      ]
+    },
+    "TR_StoreMaster_FileArrived": {
+      "file": "trigger/TR_StoreMaster_FileArrived.json",
+      "type": "BlobEventsTrigger",
+      "runtime_state": "Started",
+      "description": null,
+      "schedule": {
+        "blobPathBeginsWith": "/raw/blobs/storemaster/",
+        "blobPathEndsWith": ".csv",
+        "events": [
+          "Microsoft.Storage.BlobCreated"
+        ]
+      },
+      "pipelines": [
+        {
+          "pipeline": "PL_Build_Dimensions",
+          "parameters": []
+        }
+      ]
+    },
+    "TR_Weekly_Archive": {
+      "file": "trigger/TR_Weekly_Archive.json",
+      "type": "ScheduleTrigger",
+      "runtime_state": "Stopped",
+      "description": null,
+      "schedule": {
+        "frequency": "Week",
+        "interval": 1,
+        "startTime": "2026-01-04T05:00:00Z",
+        "timeZone": "UTC",
+        "schedule": {
+          "weekDays": [
+            "Sunday"
+          ],
+          "hours": [
+            5
+          ],
+          "minutes": [
+            0
+          ]
+        }
+      },
+      "pipelines": [
+        {
+          "pipeline": "PL_Archive_Raw_Files",
+          "parameters": []
+        }
+      ]
+    }
+  },
+  "datasets": {
+    "DS_Adls_Parquet": {
+      "file": "dataset/DS_Adls_Parquet.json",
+      "type": "Parquet",
+      "description": null,
+      "folder": null,
+      "linked_service": "LS_Adls_Lake",
+      "linked_service_parameters": {},
+      "parameters": {
+        "Container": {
+          "type": "string",
+          "default": "raw",
+          "has_default": true,
+          "required": false
+        },
+        "FolderPath": {
+          "type": "string",
+          "default": null,
+          "has_default": false,
+          "required": true
+        }
+      },
+      "location_type": "AzureBlobFSLocation",
+      "fields": {
+        "fileSystem": "@dataset().Container",
+        "folderPath": "@dataset().FolderPath"
+      }
+    },
+    "DS_Adls_RawFolder": {
+      "file": "dataset/DS_Adls_RawFolder.json",
+      "type": "Binary",
+      "description": null,
+      "folder": null,
+      "linked_service": "LS_Adls_Lake",
+      "linked_service_parameters": {},
+      "parameters": {
+        "FolderPath": {
+          "type": "string",
+          "default": null,
+          "has_default": false,
+          "required": true
+        }
+      },
+      "location_type": "AzureBlobFSLocation",
+      "fields": {
+        "fileSystem": "raw",
+        "folderPath": "@dataset().FolderPath"
+      }
+    },
+    "DS_AzureSql_Config": {
+      "file": "dataset/DS_AzureSql_Config.json",
+      "type": "AzureSqlTable",
+      "description": null,
+      "folder": null,
+      "linked_service": "LS_AzureSql_DW",
+      "linked_service_parameters": {},
+      "parameters": {},
+      "location_type": null,
+      "fields": {
+        "schema": "config",
+        "table": "StoreList"
+      }
+    },
+    "DS_AzureSql_Table": {
+      "file": "dataset/DS_AzureSql_Table.json",
+      "type": "AzureSqlTable",
+      "description": null,
+      "folder": null,
+      "linked_service": "LS_AzureSql_DW",
+      "linked_service_parameters": {},
+      "parameters": {
+        "SchemaName": {
+          "type": "string",
+          "default": null,
+          "has_default": false,
+          "required": true
+        },
+        "TableName": {
+          "type": "string",
+          "default": null,
+          "has_default": false,
+          "required": true
+        }
+      },
+      "location_type": null,
+      "fields": {
+        "schema": "@dataset().SchemaName",
+        "table": "@dataset().TableName"
+      }
+    },
+    "DS_Legacy_Promo": {
+      "file": "dataset/DS_Legacy_Promo.json",
+      "type": "SqlServerTable",
+      "description": null,
+      "folder": null,
+      "linked_service": "LS_Legacy_PromoDb",
+      "linked_service_parameters": {},
+      "parameters": {},
+      "location_type": null,
+      "fields": {
+        "schema": "dbo",
+        "table": "PromoCalendar"
+      }
+    },
+    "DS_OnPrem_WMS_Query": {
+      "file": "dataset/DS_OnPrem_WMS_Query.json",
+      "type": "SqlServerTable",
+      "description": null,
+      "folder": null,
+      "linked_service": "LS_OnPrem_WMS",
+      "linked_service_parameters": {},
+      "parameters": {},
+      "location_type": null,
+      "fields": {}
+    },
+    "DS_Rest_Customers": {
+      "file": "dataset/DS_Rest_Customers.json",
+      "type": "RestResource",
+      "description": null,
+      "folder": null,
+      "linked_service": "LS_Rest_Shopfront",
+      "linked_service_parameters": {},
+      "parameters": {
+        "Since": {
+          "type": "string",
+          "default": null,
+          "has_default": false,
+          "required": true
+        }
+      },
+      "location_type": null,
+      "fields": {
+        "relativeUrl": "customers?updated_since=@{dataset().Since}"
+      }
+    },
+    "DS_Rest_EcomOrders": {
+      "file": "dataset/DS_Rest_EcomOrders.json",
+      "type": "RestResource",
+      "description": null,
+      "folder": null,
+      "linked_service": "LS_Rest_Shopfront",
+      "linked_service_parameters": {},
+      "parameters": {
+        "Since": {
+          "type": "string",
+          "default": null,
+          "has_default": false,
+          "required": true
+        }
+      },
+      "location_type": null,
+      "fields": {
+        "relativeUrl": "orders?updated_since=@{dataset().Since}"
+      }
+    },
+    "DS_Sftp_FinanceExport": {
+      "file": "dataset/DS_Sftp_FinanceExport.json",
+      "type": "DelimitedText",
+      "description": null,
+      "folder": null,
+      "linked_service": "LS_Sftp_Finance",
+      "linked_service_parameters": {},
+      "parameters": {
+        "FileName": {
+          "type": "string",
+          "default": null,
+          "has_default": false,
+          "required": true
+        }
+      },
+      "location_type": "SftpLocation",
+      "fields": {
+        "folderPath": "outbound/sales",
+        "fileName": "@dataset().FileName"
+      }
+    },
+    "DS_Sftp_PosFile": {
+      "file": "dataset/DS_Sftp_PosFile.json",
+      "type": "DelimitedText",
+      "description": null,
+      "folder": null,
+      "linked_service": "LS_Sftp_Stores",
+      "linked_service_parameters": {},
+      "parameters": {
+        "StoreId": {
+          "type": "string",
+          "default": null,
+          "has_default": false,
+          "required": true
+        },
+        "LoadDate": {
+          "type": "string",
+          "default": null,
+          "has_default": false,
+          "required": true
+        }
+      },
+      "location_type": "SftpLocation",
+      "fields": {
+        "folderPath": "@concat('pos/', dataset().StoreId)",
+        "fileName": "sales_@{dataset().LoadDate}.csv"
+      }
+    }
+  },
+  "linked_services": {
+    "LS_Adls_Lake": {
+      "file": "linkedService/LS_Adls_Lake.json",
+      "type": "AzureBlobFS",
+      "description": null,
+      "connect_via": "AutoResolveIntegrationRuntime",
+      "parameters": {},
+      "authentication": "managed_identity",
+      "secrets": [],
+      "type_properties": {
+        "url": "https://larkspurlake.dfs.core.windows.net/"
+      },
+      "annotations": []
+    },
+    "LS_AzureSql_DW": {
+      "file": "linkedService/LS_AzureSql_DW.json",
+      "type": "AzureSqlDatabase",
+      "description": null,
+      "connect_via": "AutoResolveIntegrationRuntime",
+      "parameters": {},
+      "authentication": "managed_identity",
+      "secrets": [],
+      "type_properties": {
+        "connectionString": "Integrated Security=False;Encrypt=True;Connection Timeout=30;Data Source=larkspur-dw.database.windows.net;Initial Catalog=larkspur_dw"
+      },
+      "annotations": []
+    },
+    "LS_KeyVault": {
+      "file": "linkedService/LS_KeyVault.json",
+      "type": "AzureKeyVault",
+      "description": null,
+      "connect_via": null,
+      "parameters": {},
+      "authentication": "managed_identity",
+      "secrets": [],
+      "type_properties": {
+        "baseUrl": "https://kv-larkspur-dev.vault.azure.net/"
+      },
+      "annotations": []
+    },
+    "LS_Legacy_PromoDb": {
+      "file": "linkedService/LS_Legacy_PromoDb.json",
+      "type": "SqlServer",
+      "description": "Old promotions database, kept until the promo feed moves to the lake.",
+      "connect_via": "ir-selfhosted-wms",
+      "parameters": {},
+      "authentication": "sql_login",
+      "secrets": [
+        {
+          "property": "connectionString",
+          "kind": "inline"
+        }
+      ],
+      "type_properties": {
+        "connectionString": "Data Source=promo-sql.larkspur.local;Initial Catalog=Promo;User ID=promo_etl;Password=***;"
+      },
+      "annotations": []
+    },
+    "LS_OnPrem_WMS": {
+      "file": "linkedService/LS_OnPrem_WMS.json",
+      "type": "SqlServer",
+      "description": null,
+      "connect_via": "ir-selfhosted-wms",
+      "parameters": {},
+      "authentication": "sql_login",
+      "secrets": [
+        {
+          "property": "password",
+          "kind": "inline"
+        }
+      ],
+      "type_properties": {
+        "connectionString": "Data Source=wms-sql01;Initial Catalog=WMS;Integrated Security=False",
+        "userName": "adf_reader",
+        "password": {
+          "type": "SecureString",
+          "value": "***"
+        }
+      },
+      "annotations": []
+    },
+    "LS_Rest_Shopfront": {
+      "file": "linkedService/LS_Rest_Shopfront.json",
+      "type": "RestService",
+      "description": null,
+      "connect_via": "AutoResolveIntegrationRuntime",
+      "parameters": {},
+      "authentication": "Anonymous",
+      "secrets": [
+        {
+          "property": "authHeaders.x-api-key",
+          "kind": "inline"
+        }
+      ],
+      "type_properties": {
+        "url": "https://api.shopfront.example/v2/",
+        "enableServerCertificateValidation": true,
+        "authenticationType": "Anonymous",
+        "authHeaders": {
+          "x-api-key": {
+            "type": "SecureString",
+            "value": "***"
+          }
+        }
+      },
+      "annotations": []
+    },
+    "LS_Sftp_Finance": {
+      "file": "linkedService/LS_Sftp_Finance.json",
+      "type": "Sftp",
+      "description": null,
+      "connect_via": "AutoResolveIntegrationRuntime",
+      "parameters": {},
+      "authentication": "Basic",
+      "secrets": [
+        {
+          "property": "password",
+          "kind": "key_vault",
+          "secret_name": "sftp-finance-password",
+          "store": "LS_KeyVault"
+        }
+      ],
+      "type_properties": {
+        "host": "sftp.finance-partner.example",
+        "port": 22,
+        "skipHostKeyValidation": true,
+        "authenticationType": "Basic",
+        "userName": "larkspur_out",
+        "password": {
+          "type": "AzureKeyVaultSecret",
+          "store": "LS_KeyVault",
+          "secretName": "sftp-finance-password"
+        }
+      },
+      "annotations": []
+    },
+    "LS_Sftp_Stores": {
+      "file": "linkedService/LS_Sftp_Stores.json",
+      "type": "Sftp",
+      "description": null,
+      "connect_via": "AutoResolveIntegrationRuntime",
+      "parameters": {},
+      "authentication": "Basic",
+      "secrets": [
+        {
+          "property": "password",
+          "kind": "key_vault",
+          "secret_name": "sftp-stores-password",
+          "store": "LS_KeyVault"
+        }
+      ],
+      "type_properties": {
+        "host": "sftp.stores.larkspur-retail.example",
+        "port": 22,
+        "skipHostKeyValidation": false,
+        "authenticationType": "Basic",
+        "userName": "adf_pos",
+        "password": {
+          "type": "AzureKeyVaultSecret",
+          "store": "LS_KeyVault",
+          "secretName": "sftp-stores-password"
+        }
+      },
+      "annotations": []
+    },
+    "LS_Web_StatusApi": {
+      "file": "linkedService/LS_Web_StatusApi.json",
+      "type": "HttpServer",
+      "description": null,
+      "connect_via": null,
+      "parameters": {},
+      "authentication": "Anonymous",
+      "secrets": [],
+      "type_properties": {
+        "url": "https://wms-status.larkspur-retail.example/",
+        "authenticationType": "Anonymous"
+      },
+      "annotations": []
+    }
+  },
+  "dataflows": {
+    "DF_Clean_Ecom_Orders": {
+      "file": "dataflow/DF_Clean_Ecom_Orders.json",
+      "type": "MappingDataFlow",
+      "description": "Dedupes web orders by order id and casts the API's strings to typed columns.",
+      "folder": "Ingest",
+      "sources": [
+        {
+          "name": "srcOrders",
+          "dataset": "DS_Adls_Parquet",
+          "linked_service": null,
+          "inline": false
+        }
+      ],
+      "sinks": [
+        {
+          "name": "sinkStgOrders",
+          "dataset": "DS_AzureSql_Table",
+          "linked_service": null,
+          "inline": false
+        }
+      ],
+      "transformations": [
+        "dedupeByOrderId",
+        "castTypes",
+        "dropTestOrders"
+      ],
+      "script_lines": 5
+    },
+    "DF_Dim_Customer": {
+      "file": "dataflow/DF_Dim_Customer.json",
+      "type": "MappingDataFlow",
+      "description": "Matches store and web customers by email and keeps history in dw.DimCustomer (type 2).",
+      "folder": "Warehouse",
+      "sources": [
+        {
+          "name": "srcEcom",
+          "dataset": "DS_AzureSql_Table",
+          "linked_service": null,
+          "inline": false
+        },
+        {
+          "name": "srcPos",
+          "dataset": "DS_AzureSql_Table",
+          "linked_service": null,
+          "inline": false
+        },
+        {
+          "name": "srcCurrentDim",
+          "dataset": "DS_AzureSql_Table",
+          "linked_service": null,
+          "inline": false
+        }
+      ],
+      "sinks": [
+        {
+          "name": "sinkDimCustomer",
+          "dataset": "DS_AzureSql_Table",
+          "linked_service": null,
+          "inline": false
+        }
+      ],
+      "transformations": [
+        "unionCustomers",
+        "matchByEmail",
+        "scd2Rows"
+      ],
+      "script_lines": 4
+    }
+  },
+  "integration_runtimes": {
+    "ir-selfhosted-wms": {
+      "file": "integrationRuntime/ir-selfhosted-wms.json",
+      "type": "SelfHosted",
+      "description": "Runs on the warehouse network to reach the on-premises WMS database."
+    }
+  },
+  "parameter_flow": [
+    {
+      "from": {
+        "kind": "trigger",
+        "name": "TR_Finance_Daily_Window"
+      },
+      "to": "PL_Export_Finance_Daily",
+      "found": true,
+      "parameters": [
+        {
+          "parameter": "WindowStrat",
+          "value": "@trigger().outputs.windowStartTime",
+          "from": {
+            "kind": "trigger",
+            "expression": "@trigger().outputs.windowStartTime",
+            "name": "outputs.windowStartTime"
+          },
+          "declared": false,
+          "lands_in": []
+        },
+        {
+          "parameter": "WindowEnd",
+          "value": "@trigger().outputs.windowEndTime",
+          "from": {
+            "kind": "trigger",
+            "expression": "@trigger().outputs.windowEndTime",
+            "name": "outputs.windowEndTime"
+          },
+          "declared": true,
+          "lands_in": [
+            "CopySalesToFinance (source.sqlReaderQuery)"
+          ]
+        },
+        {
+          "parameter": "WindowStart",
+          "value": null,
+          "from": {
+            "kind": "missing",
+            "value": null
+          },
+          "declared": true,
+          "lands_in": [
+            "CopySalesToFinance (outputs dataset parameter FileName)",
+            "CopySalesToFinance (source.sqlReaderQuery)"
+          ]
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "trigger",
+        "name": "TR_Hourly_CustomerSync"
+      },
+      "to": "PL_Customer_Sync",
+      "found": true,
+      "parameters": [
+        {
+          "parameter": "Attempt",
+          "value": null,
+          "from": {
+            "kind": "default",
+            "value": 1
+          },
+          "declared": true,
+          "lands_in": [
+            "ExecMergeCustomers (parameters.Attempt)"
+          ]
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "trigger",
+        "name": "TR_Nightly_0200"
+      },
+      "to": "PL_Master_NightlyLoad",
+      "found": true,
+      "parameters": []
+    },
+    {
+      "from": {
+        "kind": "trigger",
+        "name": "TR_StoreMaster_FileArrived"
+      },
+      "to": "PL_Build_Dimensions",
+      "found": true,
+      "parameters": []
+    },
+    {
+      "from": {
+        "kind": "trigger",
+        "name": "TR_Weekly_Archive"
+      },
+      "to": "PL_Archive_Raw_Files",
+      "found": true,
+      "parameters": []
+    },
+    {
+      "from": {
+        "kind": "pipeline",
+        "name": "PL_Customer_Merge",
+        "activity": "RetryWholeSync"
+      },
+      "to": "PL_Customer_Sync",
+      "found": true,
+      "parameters": [
+        {
+          "parameter": "Attempt",
+          "value": "@add(pipeline().parameters.Attempt, 1)",
+          "from": {
+            "kind": "expression",
+            "expression": "@add(pipeline().parameters.Attempt, 1)",
+            "refs": {
+              "parameters": [
+                "Attempt"
+              ]
+            }
+          },
+          "declared": true,
+          "lands_in": [
+            "ExecMergeCustomers (parameters.Attempt)"
+          ]
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "pipeline",
+        "name": "PL_Customer_Sync",
+        "activity": "ExecMergeCustomers"
+      },
+      "to": "PL_Customer_Merge",
+      "found": true,
+      "parameters": [
+        {
+          "parameter": "Attempt",
+          "value": "@pipeline().parameters.Attempt",
+          "from": {
+            "kind": "pipeline_parameter",
+            "expression": "@pipeline().parameters.Attempt",
+            "name": "Attempt"
+          },
+          "declared": true,
+          "lands_in": [
+            "RetryWholeSync (parameters.Attempt)"
+          ]
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "pipeline",
+        "name": "PL_Master_NightlyLoad",
+        "activity": "ExecIngestPOS"
+      },
+      "to": "PL_Ingest_POS_Sales",
+      "found": true,
+      "parameters": [
+        {
+          "parameter": "LoadDate",
+          "value": "@variables('RunDate')",
+          "from": {
+            "kind": "variable",
+            "expression": "@variables('RunDate')",
+            "name": "RunDate"
+          },
+          "declared": true,
+          "lands_in": [
+            "ForEachStore/CopyStoreSales (inputs dataset parameter LoadDate)",
+            "ForEachStore/CopyStoreSales (sink.preCopyScript)"
+          ]
+        },
+        {
+          "parameter": "StoreGroup",
+          "value": "@pipeline().globalParameters.DefaultStoreGroup",
+          "from": {
+            "kind": "global_parameter",
+            "expression": "@pipeline().globalParameters.DefaultStoreGroup",
+            "name": "DefaultStoreGroup"
+          },
+          "declared": true,
+          "lands_in": [
+            "GetStoreList (source.sqlReaderQuery)"
+          ]
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "pipeline",
+        "name": "PL_Master_NightlyLoad",
+        "activity": "ExecIngestEcom"
+      },
+      "to": "PL_Ingest_Ecom_Orders",
+      "found": true,
+      "parameters": [
+        {
+          "parameter": "LoadDate",
+          "value": "@variables('RunDate')",
+          "from": {
+            "kind": "variable",
+            "expression": "@variables('RunDate')",
+            "name": "RunDate"
+          },
+          "declared": true,
+          "lands_in": [
+            "CopyOrdersToLake (inputs dataset parameter Since)",
+            "CopyOrdersToLake (outputs dataset parameter FolderPath)",
+            "IfAnyOrders/CleanOrders (dataflow.datasetParameters.srcOrders.FolderPath)"
+          ]
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "pipeline",
+        "name": "PL_Master_NightlyLoad",
+        "activity": "ExecRefreshInventory"
+      },
+      "to": "PL_Refresh_Inventory",
+      "found": true,
+      "parameters": [
+        {
+          "parameter": "LoadDate",
+          "value": "@variables('RunDate')",
+          "from": {
+            "kind": "variable",
+            "expression": "@variables('RunDate')",
+            "name": "RunDate"
+          },
+          "declared": true,
+          "lands_in": []
+        },
+        {
+          "parameter": "WarehouseId",
+          "value": null,
+          "from": {
+            "kind": "missing",
+            "value": null
+          },
+          "declared": true,
+          "lands_in": [
+            "WaitForWmsSnapshot/CheckSnapshotStatus (url)",
+            "CopyStockLevels (source.sqlReaderQuery)"
+          ]
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "pipeline",
+        "name": "PL_Master_NightlyLoad",
+        "activity": "ExecBuildDimensions"
+      },
+      "to": "PL_Build_Dimensions",
+      "found": true,
+      "parameters": []
+    },
+    {
+      "from": {
+        "kind": "pipeline",
+        "name": "PL_Master_NightlyLoad",
+        "activity": "ExecBuildFacts"
+      },
+      "to": "PL_Build_Sales_Facts",
+      "found": true,
+      "parameters": [
+        {
+          "parameter": "LoadDate",
+          "value": "@variables('RunDate')",
+          "from": {
+            "kind": "variable",
+            "expression": "@variables('RunDate')",
+            "name": "RunDate"
+          },
+          "declared": true,
+          "lands_in": [
+            "IfFullReload/LoadFactIncremental (storedProcedureParameters.LoadDate)",
+            "CopyFactsToCurated (outputs dataset parameter FolderPath)",
+            "CopyFactsToCurated (source.sqlReaderQuery)"
+          ]
+        },
+        {
+          "parameter": "ReloadMode",
+          "value": null,
+          "from": {
+            "kind": "default",
+            "value": "incremental"
+          },
+          "declared": true,
+          "lands_in": [
+            "IfFullReload (expression)"
+          ]
+        }
+      ]
+    }
+  ],
+  "lineage": [
+    {
+      "pipeline": "PL_Archive_Raw_Files",
+      "activity": "ListRawFiles",
+      "type": "GetMetadata",
+      "sources": [
+        {
+          "dataset": "DS_Adls_RawFolder",
+          "linked_service": "LS_Adls_Lake",
+          "store": "AzureBlobFS",
+          "kind": "file",
+          "object": "raw/pos",
+          "resolved": true
+        }
+      ],
+      "sinks": []
+    },
+    {
+      "pipeline": "PL_Archive_Raw_Files",
+      "activity": "ForEachOldFile/CopyToArchive",
+      "type": "Copy",
+      "sources": [
+        {
+          "dataset": "DS_Adls_RawFolder",
+          "linked_service": "LS_Adls_Lake",
+          "store": "AzureBlobFS",
+          "kind": "file",
+          "object": "raw/pos/{item.name}",
+          "resolved": false
+        }
+      ],
+      "sinks": []
+    },
+    {
+      "pipeline": "PL_Archive_Raw_Files",
+      "activity": "ForEachOldFile/DeleteOriginal",
+      "type": "Delete",
+      "sources": [],
+      "sinks": [
+        {
+          "dataset": "DS_Adls_RawFolder",
+          "linked_service": "LS_Adls_Lake",
+          "store": "AzureBlobFS",
+          "kind": "file",
+          "object": "raw/pos/{item.name}",
+          "resolved": false,
+          "via": "delete"
+        }
+      ]
+    },
+    {
+      "pipeline": "PL_Build_Dimensions",
+      "activity": "LoadDimCustomer",
+      "type": "ExecuteDataFlow",
+      "sources": [
+        {
+          "dataset": "DS_AzureSql_Table",
+          "linked_service": "LS_AzureSql_DW",
+          "store": "AzureSqlDatabase",
+          "kind": "table",
+          "object": "stg.EcomOrders",
+          "resolved": true,
+          "stream": "srcEcom"
+        },
+        {
+          "dataset": "DS_AzureSql_Table",
+          "linked_service": "LS_AzureSql_DW",
+          "store": "AzureSqlDatabase",
+          "kind": "table",
+          "object": "stg.PosSales",
+          "resolved": true,
+          "stream": "srcPos"
+        },
+        {
+          "dataset": "DS_AzureSql_Table",
+          "linked_service": "LS_AzureSql_DW",
+          "store": "AzureSqlDatabase",
+          "kind": "table",
+          "object": "dw.DimCustomer",
+          "resolved": true,
+          "stream": "srcCurrentDim"
+        }
+      ],
+      "sinks": [
+        {
+          "dataset": "DS_AzureSql_Table",
+          "linked_service": "LS_AzureSql_DW",
+          "store": "AzureSqlDatabase",
+          "kind": "table",
+          "object": "dw.DimCustomer",
+          "resolved": true,
+          "stream": "sinkDimCustomer"
+        }
+      ]
+    },
+    {
+      "pipeline": "PL_Build_Dimensions",
+      "activity": "LoadDimProduct",
+      "type": "SqlServerStoredProcedure",
+      "sources": [],
+      "sinks": [
+        {
+          "linked_service": "LS_AzureSql_DW",
+          "store": "AzureSqlDatabase",
+          "kind": "procedure",
+          "object": "dw.usp_Load_DimProduct",
+          "resolved": true,
+          "via": "procedure"
+        }
+      ]
+    },
+    {
+      "pipeline": "PL_Build_Dimensions",
+      "activity": "MergeDimStore",
+      "type": "Script",
+      "sources": [
+        {
+          "linked_service": "LS_AzureSql_DW",
+          "store": "AzureSqlDatabase",
+          "kind": "table",
+          "object": "stg.StoreMaster",
+          "resolved": true,
+          "via": "script"
+        }
+      ],
+      "sinks": [
+        {
+          "linked_service": "LS_AzureSql_DW",
+          "store": "AzureSqlDatabase",
+          "kind": "table",
+          "object": "dw.DimStore",
+          "resolved": true,
+          "via": "script"
+        }
+      ]
+    },
+    {
+      "pipeline": "PL_Build_Sales_Facts",
+      "activity": "IfFullReload/TruncateFactSales",
+      "type": "Script",
+      "sources": [],
+      "sinks": [
+        {
+          "linked_service": "LS_AzureSql_DW",
+          "store": "AzureSqlDatabase",
+          "kind": "table",
+          "object": "dw.FactSales",
+          "resolved": true,
+          "via": "script"
+        }
+      ]
+    },
+    {
+      "pipeline": "PL_Build_Sales_Facts",
+      "activity": "IfFullReload/LoadFactFull",
+      "type": "SqlServerStoredProcedure",
+      "sources": [],
+      "sinks": [
+        {
+          "linked_service": "LS_AzureSql_DW",
+          "store": "AzureSqlDatabase",
+          "kind": "procedure",
+          "object": "dw.usp_Load_FactSales_Full",
+          "resolved": true,
+          "via": "procedure"
+        }
+      ]
+    },
+    {
+      "pipeline": "PL_Build_Sales_Facts",
+      "activity": "IfFullReload/LoadFactIncremental",
+      "type": "SqlServerStoredProcedure",
+      "sources": [],
+      "sinks": [
+        {
+          "linked_service": "LS_AzureSql_DW",
+          "store": "AzureSqlDatabase",
+          "kind": "procedure",
+          "object": "dw.usp_Load_FactSales_Incremental",
+          "resolved": true,
+          "via": "procedure"
+        }
+      ]
+    },
+    {
+      "pipeline": "PL_Build_Sales_Facts",
+      "activity": "CopyFactsToCurated",
+      "type": "Copy",
+      "sources": [
+        {
+          "dataset": "DS_AzureSql_Table",
+          "linked_service": "LS_AzureSql_DW",
+          "store": "AzureSqlDatabase",
+          "kind": "table",
+          "object": "dw.FactSales",
+          "resolved": true,
+          "via": "query"
+        },
+        {
+          "dataset": "DS_AzureSql_Table",
+          "linked_service": "LS_AzureSql_DW",
+          "store": "AzureSqlDatabase",
+          "kind": "table",
+          "object": "dw.DimStore",
+          "resolved": true,
+          "via": "query"
+        }
+      ],
+      "sinks": [
+        {
+          "dataset": "DS_Adls_Parquet",
+          "linked_service": "LS_Adls_Lake",
+          "store": "AzureBlobFS",
+          "kind": "file",
+          "object": "curated/sales/fact_sales/{LoadDate}",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "pipeline": "PL_Build_Sales_Facts",
+      "activity": "LogFactRows",
+      "type": "SqlServerStoredProcedure",
+      "sources": [],
+      "sinks": [
+        {
+          "linked_service": "LS_AzureSql_DW",
+          "store": "AzureSqlDatabase",
+          "kind": "procedure",
+          "object": "etl.usp_LogStep",
+          "resolved": true,
+          "via": "procedure"
+        }
+      ]
+    },
+    {
+      "pipeline": "PL_Customer_Merge",
+      "activity": "MergeCustomers",
+      "type": "SqlServerStoredProcedure",
+      "sources": [],
+      "sinks": [
+        {
+          "linked_service": "LS_AzureSql_DW",
+          "store": "AzureSqlDatabase",
+          "kind": "procedure",
+          "object": "dw.usp_Merge_Customers",
+          "resolved": true,
+          "via": "procedure"
+        }
+      ]
+    },
+    {
+      "pipeline": "PL_Customer_Sync",
+      "activity": "CopyChangedCustomers",
+      "type": "Copy",
+      "sources": [
+        {
+          "dataset": "DS_Rest_Customers",
+          "linked_service": "LS_Rest_Shopfront",
+          "store": "RestService",
+          "kind": "api",
+          "object": "customers",
+          "resolved": true
+        }
+      ],
+      "sinks": [
+        {
+          "dataset": "DS_AzureSql_Table",
+          "linked_service": "LS_AzureSql_DW",
+          "store": "AzureSqlDatabase",
+          "kind": "table",
+          "object": "stg.CustomerChanges",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "pipeline": "PL_Customer_Sync",
+      "activity": "LogSyncDone",
+      "type": "SqlServerStoredProcedure",
+      "sources": [],
+      "sinks": [
+        {
+          "linked_service": "LS_AzureSql_DW",
+          "store": "AzureSqlDatabase",
+          "kind": "procedure",
+          "object": "etl.usp_LogStep",
+          "resolved": true,
+          "via": "procedure"
+        }
+      ]
+    },
+    {
+      "pipeline": "PL_Export_Finance_Daily",
+      "activity": "CopySalesToFinance",
+      "type": "Copy",
+      "sources": [
+        {
+          "dataset": "DS_AzureSql_Table",
+          "linked_service": "LS_AzureSql_DW",
+          "store": "AzureSqlDatabase",
+          "kind": "table",
+          "object": "dw.vw_DailySales",
+          "resolved": true,
+          "via": "query"
+        }
+      ],
+      "sinks": [
+        {
+          "dataset": "DS_Sftp_FinanceExport",
+          "linked_service": "LS_Sftp_Finance",
+          "store": "Sftp",
+          "kind": "file",
+          "object": "outbound/sales/{FinanceFilePrefix}{formatDateTime(...)}.txt",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "pipeline": "PL_Ingest_Ecom_Orders",
+      "activity": "CopyOrdersToLake",
+      "type": "Copy",
+      "sources": [
+        {
+          "dataset": "DS_Rest_EcomOrders",
+          "linked_service": "LS_Rest_Shopfront",
+          "store": "RestService",
+          "kind": "api",
+          "object": "orders",
+          "resolved": true
+        }
+      ],
+      "sinks": [
+        {
+          "dataset": "DS_Adls_Parquet",
+          "linked_service": "LS_Adls_Lake",
+          "store": "AzureBlobFS",
+          "kind": "file",
+          "object": "raw/ecom/orders/{Channel}/{LoadDate}",
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "pipeline": "PL_Ingest_Ecom_Orders",
+      "activity": "IfAnyOrders/CleanOrders",
+      "type": "ExecuteDataFlow",
+      "sources": [
+        {
+          "dataset": "DS_Adls_Parquet",
+          "linked_service": "LS_Adls_Lake",
+          "store": "AzureBlobFS",
+          "kind": "file",
+          "object": "raw/ecom/orders/{LoadDate}",
+          "resolved": false,
+          "stream": "srcOrders"
+        }
+      ],
+      "sinks": [
+        {
+          "dataset": "DS_AzureSql_Table",
+          "linked_service": "LS_AzureSql_DW",
+          "store": "AzureSqlDatabase",
+          "kind": "table",
+          "object": "stg.EcomOrders",
+          "resolved": true,
+          "stream": "sinkStgOrders"
+        }
+      ]
+    },
+    {
+      "pipeline": "PL_Ingest_POS_Sales",
+      "activity": "GetStoreList",
+      "type": "Lookup",
+      "sources": [
+        {
+          "dataset": "DS_AzureSql_Config",
+          "linked_service": "LS_AzureSql_DW",
+          "store": "AzureSqlDatabase",
+          "kind": "table",
+          "object": "config.StoreList",
+          "resolved": true,
+          "via": "query"
+        }
+      ],
+      "sinks": []
+    },
+    {
+      "pipeline": "PL_Ingest_POS_Sales",
+      "activity": "ForEachStore/CopyStoreSales",
+      "type": "Copy",
+      "sources": [
+        {
+          "dataset": "DS_Sftp_PosFile",
+          "linked_service": "LS_Sftp_Stores",
+          "store": "Sftp",
+          "kind": "file",
+          "object": "pos/{item.StoreId}/sales_{LoadDate}.csv",
+          "resolved": false
+        }
+      ],
+      "sinks": [
+        {
+          "dataset": "DS_AzureSql_Table",
+          "linked_service": "LS_AzureSql_DW",
+          "store": "AzureSqlDatabase",
+          "kind": "table",
+          "object": "stg.PosSales",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "pipeline": "PL_Ingest_POS_Sales",
+      "activity": "LogStoreCount",
+      "type": "SqlServerStoredProcedure",
+      "sources": [],
+      "sinks": [
+        {
+          "linked_service": "LS_AzureSql_DW",
+          "store": "AzureSqlDatabase",
+          "kind": "procedure",
+          "object": "etl.usp_LogStep",
+          "resolved": true,
+          "via": "procedure"
+        }
+      ]
+    },
+    {
+      "pipeline": "PL_Legacy_Promo_Load",
+      "activity": "CopyPromoCalendar",
+      "type": "Copy",
+      "sources": [
+        {
+          "dataset": "DS_Legacy_Promo",
+          "linked_service": "LS_Legacy_PromoDb",
+          "store": "SqlServer",
+          "kind": "table",
+          "object": "dbo.PromoCalendar",
+          "resolved": true
+        }
+      ],
+      "sinks": [
+        {
+          "dataset": "DS_AzureSql_Table",
+          "linked_service": "LS_AzureSql_DW",
+          "store": "AzureSqlDatabase",
+          "kind": "table",
+          "object": "stg.PromoCalendar",
+          "resolved": true
+        }
+      ]
+    },
+    {
+      "pipeline": "PL_Master_NightlyLoad",
+      "activity": "LogRunEnd",
+      "type": "SqlServerStoredProcedure",
+      "sources": [],
+      "sinks": [
+        {
+          "linked_service": "LS_AzureSql_DW",
+          "store": "AzureSqlDatabase",
+          "kind": "procedure",
+          "object": "etl.usp_LogRunEnd",
+          "resolved": true,
+          "via": "procedure"
+        }
+      ]
+    },
+    {
+      "pipeline": "PL_Refresh_Inventory",
+      "activity": "CopyStockLevels",
+      "type": "Copy",
+      "sources": [
+        {
+          "dataset": "DS_OnPrem_WMS_Query",
+          "linked_service": "LS_OnPrem_WMS",
+          "store": "SqlServer",
+          "kind": "table",
+          "object": "wms.StockLevel",
+          "resolved": true,
+          "via": "query"
+        }
+      ],
+      "sinks": [
+        {
+          "dataset": "DS_AzureSql_Table",
+          "linked_service": "LS_AzureSql_DW",
+          "store": "AzureSqlDatabase",
+          "kind": "table",
+          "object": "stg.Inventory",
+          "resolved": true
+        }
+      ]
+    }
+  ],
+  "objects": {
+    "LS_Adls_Lake:curated/sales/fact_sales/{LoadDate}": {
+      "object": "curated/sales/fact_sales/{LoadDate}",
+      "kind": "file",
+      "linked_service": "LS_Adls_Lake",
+      "store": "AzureBlobFS",
+      "resolved": false,
+      "read_by": [],
+      "written_by": [
+        "PL_Build_Sales_Facts/CopyFactsToCurated"
+      ]
+    },
+    "LS_Adls_Lake:raw/ecom/orders/{Channel}/{LoadDate}": {
+      "object": "raw/ecom/orders/{Channel}/{LoadDate}",
+      "kind": "file",
+      "linked_service": "LS_Adls_Lake",
+      "store": "AzureBlobFS",
+      "resolved": false,
+      "read_by": [],
+      "written_by": [
+        "PL_Ingest_Ecom_Orders/CopyOrdersToLake"
+      ]
+    },
+    "LS_Adls_Lake:raw/ecom/orders/{LoadDate}": {
+      "object": "raw/ecom/orders/{LoadDate}",
+      "kind": "file",
+      "linked_service": "LS_Adls_Lake",
+      "store": "AzureBlobFS",
+      "resolved": false,
+      "read_by": [
+        "PL_Ingest_Ecom_Orders/IfAnyOrders/CleanOrders"
+      ],
+      "written_by": []
+    },
+    "LS_Adls_Lake:raw/pos": {
+      "object": "raw/pos",
+      "kind": "file",
+      "linked_service": "LS_Adls_Lake",
+      "store": "AzureBlobFS",
+      "resolved": true,
+      "read_by": [
+        "PL_Archive_Raw_Files/ListRawFiles"
+      ],
+      "written_by": []
+    },
+    "LS_Adls_Lake:raw/pos/{item.name}": {
+      "object": "raw/pos/{item.name}",
+      "kind": "file",
+      "linked_service": "LS_Adls_Lake",
+      "store": "AzureBlobFS",
+      "resolved": false,
+      "read_by": [
+        "PL_Archive_Raw_Files/ForEachOldFile/CopyToArchive"
+      ],
+      "written_by": [
+        "PL_Archive_Raw_Files/ForEachOldFile/DeleteOriginal"
+      ]
+    },
+    "LS_AzureSql_DW:config.StoreList": {
+      "object": "config.StoreList",
+      "kind": "table",
+      "linked_service": "LS_AzureSql_DW",
+      "store": "AzureSqlDatabase",
+      "resolved": true,
+      "read_by": [
+        "PL_Ingest_POS_Sales/GetStoreList"
+      ],
+      "written_by": []
+    },
+    "LS_AzureSql_DW:dw.DimCustomer": {
+      "object": "dw.DimCustomer",
+      "kind": "table",
+      "linked_service": "LS_AzureSql_DW",
+      "store": "AzureSqlDatabase",
+      "resolved": true,
+      "read_by": [
+        "PL_Build_Dimensions/LoadDimCustomer"
+      ],
+      "written_by": [
+        "PL_Build_Dimensions/LoadDimCustomer"
+      ]
+    },
+    "LS_AzureSql_DW:dw.DimStore": {
+      "object": "dw.DimStore",
+      "kind": "table",
+      "linked_service": "LS_AzureSql_DW",
+      "store": "AzureSqlDatabase",
+      "resolved": true,
+      "read_by": [
+        "PL_Build_Sales_Facts/CopyFactsToCurated"
+      ],
+      "written_by": [
+        "PL_Build_Dimensions/MergeDimStore"
+      ]
+    },
+    "LS_AzureSql_DW:dw.FactSales": {
+      "object": "dw.FactSales",
+      "kind": "table",
+      "linked_service": "LS_AzureSql_DW",
+      "store": "AzureSqlDatabase",
+      "resolved": true,
+      "read_by": [
+        "PL_Build_Sales_Facts/CopyFactsToCurated"
+      ],
+      "written_by": [
+        "PL_Build_Sales_Facts/IfFullReload/TruncateFactSales"
+      ]
+    },
+    "LS_AzureSql_DW:dw.usp_Load_DimProduct": {
+      "object": "dw.usp_Load_DimProduct",
+      "kind": "procedure",
+      "linked_service": "LS_AzureSql_DW",
+      "store": "AzureSqlDatabase",
+      "resolved": true,
+      "read_by": [],
+      "written_by": [
+        "PL_Build_Dimensions/LoadDimProduct"
+      ]
+    },
+    "LS_AzureSql_DW:dw.usp_Load_FactSales_Full": {
+      "object": "dw.usp_Load_FactSales_Full",
+      "kind": "procedure",
+      "linked_service": "LS_AzureSql_DW",
+      "store": "AzureSqlDatabase",
+      "resolved": true,
+      "read_by": [],
+      "written_by": [
+        "PL_Build_Sales_Facts/IfFullReload/LoadFactFull"
+      ]
+    },
+    "LS_AzureSql_DW:dw.usp_Load_FactSales_Incremental": {
+      "object": "dw.usp_Load_FactSales_Incremental",
+      "kind": "procedure",
+      "linked_service": "LS_AzureSql_DW",
+      "store": "AzureSqlDatabase",
+      "resolved": true,
+      "read_by": [],
+      "written_by": [
+        "PL_Build_Sales_Facts/IfFullReload/LoadFactIncremental"
+      ]
+    },
+    "LS_AzureSql_DW:dw.usp_Merge_Customers": {
+      "object": "dw.usp_Merge_Customers",
+      "kind": "procedure",
+      "linked_service": "LS_AzureSql_DW",
+      "store": "AzureSqlDatabase",
+      "resolved": true,
+      "read_by": [],
+      "written_by": [
+        "PL_Customer_Merge/MergeCustomers"
+      ]
+    },
+    "LS_AzureSql_DW:dw.vw_DailySales": {
+      "object": "dw.vw_DailySales",
+      "kind": "table",
+      "linked_service": "LS_AzureSql_DW",
+      "store": "AzureSqlDatabase",
+      "resolved": true,
+      "read_by": [
+        "PL_Export_Finance_Daily/CopySalesToFinance"
+      ],
+      "written_by": []
+    },
+    "LS_AzureSql_DW:etl.usp_LogRunEnd": {
+      "object": "etl.usp_LogRunEnd",
+      "kind": "procedure",
+      "linked_service": "LS_AzureSql_DW",
+      "store": "AzureSqlDatabase",
+      "resolved": true,
+      "read_by": [],
+      "written_by": [
+        "PL_Master_NightlyLoad/LogRunEnd"
+      ]
+    },
+    "LS_AzureSql_DW:etl.usp_LogStep": {
+      "object": "etl.usp_LogStep",
+      "kind": "procedure",
+      "linked_service": "LS_AzureSql_DW",
+      "store": "AzureSqlDatabase",
+      "resolved": true,
+      "read_by": [],
+      "written_by": [
+        "PL_Build_Sales_Facts/LogFactRows",
+        "PL_Customer_Sync/LogSyncDone",
+        "PL_Ingest_POS_Sales/LogStoreCount"
+      ]
+    },
+    "LS_AzureSql_DW:stg.CustomerChanges": {
+      "object": "stg.CustomerChanges",
+      "kind": "table",
+      "linked_service": "LS_AzureSql_DW",
+      "store": "AzureSqlDatabase",
+      "resolved": true,
+      "read_by": [],
+      "written_by": [
+        "PL_Customer_Sync/CopyChangedCustomers"
+      ]
+    },
+    "LS_AzureSql_DW:stg.EcomOrders": {
+      "object": "stg.EcomOrders",
+      "kind": "table",
+      "linked_service": "LS_AzureSql_DW",
+      "store": "AzureSqlDatabase",
+      "resolved": true,
+      "read_by": [
+        "PL_Build_Dimensions/LoadDimCustomer"
+      ],
+      "written_by": [
+        "PL_Ingest_Ecom_Orders/IfAnyOrders/CleanOrders"
+      ]
+    },
+    "LS_AzureSql_DW:stg.Inventory": {
+      "object": "stg.Inventory",
+      "kind": "table",
+      "linked_service": "LS_AzureSql_DW",
+      "store": "AzureSqlDatabase",
+      "resolved": true,
+      "read_by": [],
+      "written_by": [
+        "PL_Refresh_Inventory/CopyStockLevels"
+      ]
+    },
+    "LS_AzureSql_DW:stg.PosSales": {
+      "object": "stg.PosSales",
+      "kind": "table",
+      "linked_service": "LS_AzureSql_DW",
+      "store": "AzureSqlDatabase",
+      "resolved": true,
+      "read_by": [
+        "PL_Build_Dimensions/LoadDimCustomer"
+      ],
+      "written_by": [
+        "PL_Ingest_POS_Sales/ForEachStore/CopyStoreSales"
+      ]
+    },
+    "LS_AzureSql_DW:stg.PromoCalendar": {
+      "object": "stg.PromoCalendar",
+      "kind": "table",
+      "linked_service": "LS_AzureSql_DW",
+      "store": "AzureSqlDatabase",
+      "resolved": true,
+      "read_by": [],
+      "written_by": [
+        "PL_Legacy_Promo_Load/CopyPromoCalendar"
+      ]
+    },
+    "LS_AzureSql_DW:stg.StoreMaster": {
+      "object": "stg.StoreMaster",
+      "kind": "table",
+      "linked_service": "LS_AzureSql_DW",
+      "store": "AzureSqlDatabase",
+      "resolved": true,
+      "read_by": [
+        "PL_Build_Dimensions/MergeDimStore"
+      ],
+      "written_by": []
+    },
+    "LS_Legacy_PromoDb:dbo.PromoCalendar": {
+      "object": "dbo.PromoCalendar",
+      "kind": "table",
+      "linked_service": "LS_Legacy_PromoDb",
+      "store": "SqlServer",
+      "resolved": true,
+      "read_by": [
+        "PL_Legacy_Promo_Load/CopyPromoCalendar"
+      ],
+      "written_by": []
+    },
+    "LS_OnPrem_WMS:wms.StockLevel": {
+      "object": "wms.StockLevel",
+      "kind": "table",
+      "linked_service": "LS_OnPrem_WMS",
+      "store": "SqlServer",
+      "resolved": true,
+      "read_by": [
+        "PL_Refresh_Inventory/CopyStockLevels"
+      ],
+      "written_by": []
+    },
+    "LS_Rest_Shopfront:customers": {
+      "object": "customers",
+      "kind": "api",
+      "linked_service": "LS_Rest_Shopfront",
+      "store": "RestService",
+      "resolved": true,
+      "read_by": [
+        "PL_Customer_Sync/CopyChangedCustomers"
+      ],
+      "written_by": []
+    },
+    "LS_Rest_Shopfront:orders": {
+      "object": "orders",
+      "kind": "api",
+      "linked_service": "LS_Rest_Shopfront",
+      "store": "RestService",
+      "resolved": true,
+      "read_by": [
+        "PL_Ingest_Ecom_Orders/CopyOrdersToLake"
+      ],
+      "written_by": []
+    },
+    "LS_Sftp_Finance:outbound/sales/{FinanceFilePrefix}{formatDateTime(...)}.txt": {
+      "object": "outbound/sales/{FinanceFilePrefix}{formatDateTime(...)}.txt",
+      "kind": "file",
+      "linked_service": "LS_Sftp_Finance",
+      "store": "Sftp",
+      "resolved": false,
+      "read_by": [],
+      "written_by": [
+        "PL_Export_Finance_Daily/CopySalesToFinance"
+      ]
+    },
+    "LS_Sftp_Stores:pos/{item.StoreId}/sales_{LoadDate}.csv": {
+      "object": "pos/{item.StoreId}/sales_{LoadDate}.csv",
+      "kind": "file",
+      "linked_service": "LS_Sftp_Stores",
+      "store": "Sftp",
+      "resolved": false,
+      "read_by": [
+        "PL_Ingest_POS_Sales/ForEachStore/CopyStoreSales"
+      ],
+      "written_by": []
+    }
+  },
+  "issues": [
+    {
+      "severity": "error",
+      "code": "missing-dataset",
+      "message": "uses dataset DS_Adls_Archive, which was not found",
+      "pipeline": "PL_Archive_Raw_Files",
+      "activity": "ForEachOldFile/CopyToArchive"
+    },
+    {
+      "severity": "error",
+      "code": "missing-dependency",
+      "message": "depends on WaitForDims, which does not exist",
+      "pipeline": "PL_Build_Sales_Facts",
+      "activity": "CopyFactsToCurated"
+    },
+    {
+      "severity": "error",
+      "code": "pipeline-cycle",
+      "message": "Execute Pipeline loop: PL_Customer_Sync -> PL_Customer_Merge -> PL_Customer_Sync",
+      "pipeline": "PL_Customer_Sync"
+    },
+    {
+      "severity": "error",
+      "code": "missing-parameter",
+      "message": "trigger TR_Finance_Daily_Window does not pass required parameter WindowStart, which has no default",
+      "trigger": "TR_Finance_Daily_Window",
+      "pipeline": "PL_Export_Finance_Daily"
+    },
+    {
+      "severity": "error",
+      "code": "undeclared-global-parameter",
+      "message": "uses global parameter FinanceFilePrefix, which the factory does not declare",
+      "pipeline": "PL_Export_Finance_Daily",
+      "activity": "CopySalesToFinance"
+    },
+    {
+      "severity": "error",
+      "code": "undeclared-parameter",
+      "message": "uses pipeline().parameters.Channel, which this pipeline does not declare",
+      "pipeline": "PL_Ingest_Ecom_Orders",
+      "activity": "CopyOrdersToLake"
+    },
+    {
+      "severity": "error",
+      "code": "missing-parameter",
+      "message": "Execute Pipeline to PL_Refresh_Inventory does not pass required parameter WarehouseId, which has no default",
+      "pipeline": "PL_Master_NightlyLoad",
+      "activity": "ExecRefreshInventory"
+    },
+    {
+      "severity": "warning",
+      "code": "activity-not-upstream",
+      "message": "reads the output of LoadFactIncremental, but does not run after it, so the value may not exist yet",
+      "pipeline": "PL_Build_Sales_Facts",
+      "activity": "LogFactRows"
+    },
+    {
+      "severity": "warning",
+      "code": "no-wait-before-dependents",
+      "message": "does not wait for PL_Customer_Merge to finish, but LogSyncDone runs on its success",
+      "pipeline": "PL_Customer_Sync",
+      "activity": "ExecMergeCustomers"
+    },
+    {
+      "severity": "warning",
+      "code": "unknown-parameter",
+      "message": "trigger TR_Finance_Daily_Window passes WindowStrat, which the target does not declare (did you mean WindowStart?)",
+      "trigger": "TR_Finance_Daily_Window",
+      "pipeline": "PL_Export_Finance_Daily"
+    },
+    {
+      "severity": "warning",
+      "code": "variable-in-parallel-loop",
+      "message": "sets pipeline variable LastStore inside parallel ForEach ForEachStore; iterations overwrite each other",
+      "pipeline": "PL_Ingest_POS_Sales",
+      "activity": "ForEachStore/SetLastStore"
+    },
+    {
+      "severity": "info",
+      "code": "never-runs",
+      "message": "only stopped triggers start this pipeline",
+      "pipeline": "PL_Archive_Raw_Files"
+    },
+    {
+      "severity": "info",
+      "code": "never-runs",
+      "message": "no trigger or other pipeline starts this pipeline",
+      "pipeline": "PL_Legacy_Promo_Load"
+    },
+    {
+      "severity": "info",
+      "code": "unused-parameter",
+      "message": "parameter Season is declared but never used",
+      "pipeline": "PL_Legacy_Promo_Load"
+    },
+    {
+      "severity": "info",
+      "code": "unused-parameter",
+      "message": "parameter LoadDate is declared but never used",
+      "pipeline": "PL_Refresh_Inventory"
+    },
+    {
+      "severity": "info",
+      "code": "trigger-stopped",
+      "message": "trigger TR_Weekly_Archive is stopped, so it starts nothing",
+      "trigger": "TR_Weekly_Archive"
+    },
+    {
+      "severity": "info",
+      "code": "unused-global-parameter",
+      "message": "global parameter LakeAccount is not used by any pipeline"
+    },
+    {
+      "severity": "info",
+      "code": "unused-linked-service",
+      "message": "linked service LS_Web_StatusApi is not used by any dataset or activity",
+      "linked_service": "LS_Web_StatusApi"
+    }
+  ]
+}

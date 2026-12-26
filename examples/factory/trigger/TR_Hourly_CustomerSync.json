@@ -1,0 +1,25 @@
+{
+    "name": "TR_Hourly_CustomerSync",
+    "properties": {
+        "annotations": [],
+        "runtimeState": "Started",
+        "type": "ScheduleTrigger",
+        "pipelines": [
+            {
+                "pipelineReference": {
+                    "referenceName": "PL_Customer_Sync",
+                    "type": "PipelineReference"
+                },
+                "parameters": {}
+            }
+        ],
+        "typeProperties": {
+            "recurrence": {
+                "frequency": "Hour",
+                "interval": 1,
+                "startTime": "2026-01-01T00:15:00Z",
+                "timeZone": "UTC"
+            }
+        }
+    }
+}

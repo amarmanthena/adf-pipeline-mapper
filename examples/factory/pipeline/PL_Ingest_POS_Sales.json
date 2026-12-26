@@ -1,0 +1,194 @@
+{
+    "name": "PL_Ingest_POS_Sales",
+    "properties": {
+        "description": "Copies each active store's daily POS file from SFTP into stg.PosSales.",
+        "activities": [
+            {
+                "name": "GetStoreList",
+                "type": "Lookup",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.02:00:00",
+                    "retry": 1,
+                    "retryIntervalInSeconds": 60,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "source": {
+                        "type": "AzureSqlSource",
+                        "sqlReaderQuery": {
+                            "value": "SELECT StoreId, Region FROM config.StoreList WHERE IsActive = 1 AND ('@{pipeline().parameters.StoreGroup}' = 'all' OR StoreGroup = '@{pipeline().parameters.StoreGroup}')",
+                            "type": "Expression"
+                        },
+                        "queryTimeout": "02:00:00"
+                    },
+                    "dataset": {
+                        "referenceName": "DS_AzureSql_Config",
+                        "type": "DatasetReference"
+                    },
+                    "firstRowOnly": false
+                }
+            },
+            {
+                "name": "ForEachStore",
+                "type": "ForEach",
+                "dependsOn": [
+                    {
+                        "activity": "GetStoreList",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "userProperties": [],
+                "typeProperties": {
+                    "items": {
+                        "value": "@activity('GetStoreList').output.value",
+                        "type": "Expression"
+                    },
+                    "isSequential": false,
+                    "batchCount": 8,
+                    "activities": [
+                        {
+                            "name": "CopyStoreSales",
+                            "type": "Copy",
+                            "dependsOn": [],
+                            "policy": {
+                                "timeout": "0.02:00:00",
+                                "retry": 1,
+                                "retryIntervalInSeconds": 60,
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "userProperties": [],
+                            "inputs": [
+                                {
+                                    "referenceName": "DS_Sftp_PosFile",
+                                    "type": "DatasetReference",
+                                    "parameters": {
+                                        "StoreId": {
+                                            "value": "@item().StoreId",
+                                            "type": "Expression"
+                                        },
+                                        "LoadDate": {
+                                            "value": "@pipeline().parameters.LoadDate",
+                                            "type": "Expression"
+                                        }
+                                    }
+                                }
+                            ],
+                            "outputs": [
+                                {
+                                    "referenceName": "DS_AzureSql_Table",
+                                    "type": "DatasetReference",
+                                    "parameters": {
+                                        "SchemaName": "stg",
+                                        "TableName": "PosSales"
+                                    }
+                                }
+                            ],
+                            "typeProperties": {
+                                "source": {
+                                    "type": "DelimitedTextSource",
+                                    "storeSettings": {
+                                        "type": "SftpReadSettings",
+                                        "recursive": false
+                                    }
+                                },
+                                "sink": {
+                                    "type": "AzureSqlSink",
+                                    "writeBehavior": "insert",
+                                    "preCopyScript": {
+                                        "value": "DELETE FROM stg.PosSales WHERE StoreId = '@{item().StoreId}' AND SaleDate = '@{pipeline().parameters.LoadDate}'",
+                                        "type": "Expression"
+                                    }
+                                },
+                                "enableStaging": false
+                            }
+                        },
+                        {
+                            "name": "SetLastStore",
+                            "type": "SetVariable",
+                            "dependsOn": [
+                                {
+                                    "activity": "CopyStoreSales",
+                                    "dependencyConditions": [
+                                        "Succeeded"
+                                    ]
+                                }
+                            ],
+                            "userProperties": [],
+                            "typeProperties": {
+                                "variableName": "LastStore",
+                                "value": {
+                                    "value": "@item().StoreId",
+                                    "type": "Expression"
+                                }
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "name": "LogStoreCount",
+                "type": "SqlServerStoredProcedure",
+                "dependsOn": [
+                    {
+                        "activity": "ForEachStore",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.02:00:00",
+                    "retry": 1,
+                    "retryIntervalInSeconds": 60,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "linkedServiceName": {
+                    "referenceName": "LS_AzureSql_DW",
+                    "type": "LinkedServiceReference"
+                },
+                "typeProperties": {
+                    "storedProcedureName": "[etl].[usp_LogStep]",
+                    "storedProcedureParameters": {
+                        "Step": {
+                            "value": "pos-ingest",
+                            "type": "String"
+                        },
+                        "Detail": {
+                            "value": {
+                                "value": "@concat('stores=', string(activity('GetStoreList').output.count), ' last=', variables('LastStore'))",
+                                "type": "Expression"
+                            },
+                            "type": "String"
+                        }
+                    }
+                }
+            }
+        ],
+        "parameters": {
+            "LoadDate": {
+                "type": "string"
+            },
+            "StoreGroup": {
+                "type": "string",
+                "defaultValue": "all"
+            }
+        },
+        "variables": {
+            "LastStore": {
+                "type": "String"
+            }
+        },
+        "folder": {
+            "name": "Ingest"
+        },
+        "annotations": []
+    }
+}

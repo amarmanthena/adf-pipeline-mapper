@@ -1,0 +1,22 @@
+{
+    "name": "LS_Rest_Shopfront",
+    "properties": {
+        "type": "RestService",
+        "annotations": [],
+        "typeProperties": {
+            "url": "https://api.shopfront.example/v2/",
+            "enableServerCertificateValidation": true,
+            "authenticationType": "Anonymous",
+            "authHeaders": {
+                "x-api-key": {
+                    "type": "SecureString",
+                    "value": "example-not-a-real-api-key"
+                }
+            }
+        },
+        "connectVia": {
+            "referenceName": "AutoResolveIntegrationRuntime",
+            "type": "IntegrationRuntimeReference"
+        }
+    }
+}

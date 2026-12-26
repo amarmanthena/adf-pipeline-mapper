@@ -1,0 +1,29 @@
+{
+    "name": "DS_Sftp_FinanceExport",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "LS_Sftp_Finance",
+            "type": "LinkedServiceReference"
+        },
+        "parameters": {
+            "FileName": {
+                "type": "string"
+            }
+        },
+        "annotations": [],
+        "type": "DelimitedText",
+        "typeProperties": {
+            "location": {
+                "type": "SftpLocation",
+                "folderPath": "outbound/sales",
+                "fileName": {
+                    "value": "@dataset().FileName",
+                    "type": "Expression"
+                }
+            },
+            "columnDelimiter": "|",
+            "firstRowAsHeader": true
+        },
+        "schema": []
+    }
+}

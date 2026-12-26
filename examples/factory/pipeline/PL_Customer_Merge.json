@@ -1,0 +1,63 @@
+{
+    "name": "PL_Customer_Merge",
+    "properties": {
+        "description": "Merges stg.CustomerChanges into dw.Customer and starts the sync again if the merge fails.",
+        "activities": [
+            {
+                "name": "MergeCustomers",
+                "type": "SqlServerStoredProcedure",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.02:00:00",
+                    "retry": 1,
+                    "retryIntervalInSeconds": 60,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "linkedServiceName": {
+                    "referenceName": "LS_AzureSql_DW",
+                    "type": "LinkedServiceReference"
+                },
+                "typeProperties": {
+                    "storedProcedureName": "[dw].[usp_Merge_Customers]"
+                }
+            },
+            {
+                "name": "RetryWholeSync",
+                "type": "ExecutePipeline",
+                "dependsOn": [
+                    {
+                        "activity": "MergeCustomers",
+                        "dependencyConditions": [
+                            "Failed"
+                        ]
+                    }
+                ],
+                "userProperties": [],
+                "typeProperties": {
+                    "pipeline": {
+                        "referenceName": "PL_Customer_Sync",
+                        "type": "PipelineReference"
+                    },
+                    "waitOnCompletion": true,
+                    "parameters": {
+                        "Attempt": {
+                            "value": "@add(pipeline().parameters.Attempt, 1)",
+                            "type": "Expression"
+                        }
+                    }
+                }
+            }
+        ],
+        "parameters": {
+            "Attempt": {
+                "type": "int"
+            }
+        },
+        "folder": {
+            "name": "Customers"
+        },
+        "annotations": []
+    }
+}

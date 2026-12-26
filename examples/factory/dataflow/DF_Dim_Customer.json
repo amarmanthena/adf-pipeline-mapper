@@ -1,0 +1,61 @@
+{
+    "name": "DF_Dim_Customer",
+    "properties": {
+        "type": "MappingDataFlow",
+        "folder": {
+            "name": "Warehouse"
+        },
+        "description": "Matches store and web customers by email and keeps history in dw.DimCustomer (type 2).",
+        "typeProperties": {
+            "sources": [
+                {
+                    "dataset": {
+                        "referenceName": "DS_AzureSql_Table",
+                        "type": "DatasetReference"
+                    },
+                    "name": "srcEcom"
+                },
+                {
+                    "dataset": {
+                        "referenceName": "DS_AzureSql_Table",
+                        "type": "DatasetReference"
+                    },
+                    "name": "srcPos"
+                },
+                {
+                    "dataset": {
+                        "referenceName": "DS_AzureSql_Table",
+                        "type": "DatasetReference"
+                    },
+                    "name": "srcCurrentDim"
+                }
+            ],
+            "sinks": [
+                {
+                    "dataset": {
+                        "referenceName": "DS_AzureSql_Table",
+                        "type": "DatasetReference"
+                    },
+                    "name": "sinkDimCustomer"
+                }
+            ],
+            "transformations": [
+                {
+                    "name": "unionCustomers"
+                },
+                {
+                    "name": "matchByEmail"
+                },
+                {
+                    "name": "scd2Rows"
+                }
+            ],
+            "scriptLines": [
+                "srcEcom, srcPos union(byName: true) ~> unionCustomers",
+                "unionCustomers, srcCurrentDim join(email == dim_email, joinType: 'left') ~> matchByEmail",
+                "matchByEmail alterRow(upsertIf(true())) ~> scd2Rows",
+                "scd2Rows sink(upsertable: true, keys: ['customer_key']) ~> sinkDimCustomer"
+            ]
+        }
+    }
+}

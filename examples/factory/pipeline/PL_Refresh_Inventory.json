@@ -1,0 +1,129 @@
+{
+    "name": "PL_Refresh_Inventory",
+    "properties": {
+        "description": "Waits for the warehouse system's stock snapshot, then copies stock levels into stg.Inventory.",
+        "activities": [
+            {
+                "name": "WaitForWmsSnapshot",
+                "type": "Until",
+                "dependsOn": [],
+                "userProperties": [],
+                "typeProperties": {
+                    "expression": {
+                        "value": "@equals(activity('CheckSnapshotStatus').output.status, 'ready')",
+                        "type": "Expression"
+                    },
+                    "timeout": "0.01:00:00",
+                    "activities": [
+                        {
+                            "name": "CheckSnapshotStatus",
+                            "type": "WebActivity",
+                            "dependsOn": [],
+                            "policy": {
+                                "timeout": "0.02:00:00",
+                                "retry": 1,
+                                "retryIntervalInSeconds": 60,
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "userProperties": [],
+                            "typeProperties": {
+                                "method": "GET",
+                                "url": {
+                                    "value": "@concat('https://wms-status.larkspur-retail.example/snapshots/', pipeline().parameters.WarehouseId)",
+                                    "type": "Expression"
+                                }
+                            }
+                        },
+                        {
+                            "name": "PauseBeforeRetry",
+                            "type": "Wait",
+                            "dependsOn": [
+                                {
+                                    "activity": "CheckSnapshotStatus",
+                                    "dependencyConditions": [
+                                        "Succeeded"
+                                    ]
+                                }
+                            ],
+                            "userProperties": [],
+                            "typeProperties": {
+                                "waitTimeInSeconds": 120
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "name": "CopyStockLevels",
+                "type": "Copy",
+                "dependsOn": [
+                    {
+                        "activity": "WaitForWmsSnapshot",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.02:00:00",
+                    "retry": 1,
+                    "retryIntervalInSeconds": 60,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "inputs": [
+                    {
+                        "referenceName": "DS_OnPrem_WMS_Query",
+                        "type": "DatasetReference"
+                    }
+                ],
+                "outputs": [
+                    {
+                        "referenceName": "DS_AzureSql_Table",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "SchemaName": "stg",
+                            "TableName": "Inventory"
+                        }
+                    }
+                ],
+                "typeProperties": {
+                    "source": {
+                        "type": "SqlServerSource",
+                        "sqlReaderQuery": {
+                            "value": "SELECT WarehouseId, Sku, OnHand, Reserved, SnapshotTime FROM wms.StockLevel WHERE WarehouseId = @{pipeline().parameters.WarehouseId}",
+                            "type": "Expression"
+                        },
+                        "queryTimeout": "02:00:00"
+                    },
+                    "sink": {
+                        "type": "AzureSqlSink",
+                        "writeBehavior": "upsert",
+                        "upsertSettings": {
+                            "useTempDB": true,
+                            "keys": [
+                                "WarehouseId",
+                                "Sku"
+                            ]
+                        }
+                    },
+                    "enableStaging": false
+                }
+            }
+        ],
+        "parameters": {
+            "WarehouseId": {
+                "type": "string"
+            },
+            "LoadDate": {
+                "type": "string"
+            }
+        },
+        "folder": {
+            "name": "Ingest"
+        },
+        "annotations": []
+    }
+}

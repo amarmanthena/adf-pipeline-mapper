@@ -1,0 +1,58 @@
+{
+    "name": "PL_Legacy_Promo_Load",
+    "properties": {
+        "description": "Copies the promotions calendar from the old promo database. Not scheduled since the 2025 cutover.",
+        "activities": [
+            {
+                "name": "CopyPromoCalendar",
+                "type": "Copy",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.02:00:00",
+                    "retry": 1,
+                    "retryIntervalInSeconds": 60,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "inputs": [
+                    {
+                        "referenceName": "DS_Legacy_Promo",
+                        "type": "DatasetReference"
+                    }
+                ],
+                "outputs": [
+                    {
+                        "referenceName": "DS_AzureSql_Table",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "SchemaName": "stg",
+                            "TableName": "PromoCalendar"
+                        }
+                    }
+                ],
+                "typeProperties": {
+                    "source": {
+                        "type": "SqlServerSource"
+                    },
+                    "sink": {
+                        "type": "AzureSqlSink",
+                        "writeBehavior": "insert",
+                        "preCopyScript": "TRUNCATE TABLE stg.PromoCalendar"
+                    },
+                    "enableStaging": false
+                }
+            }
+        ],
+        "parameters": {
+            "Season": {
+                "type": "string",
+                "defaultValue": "2025-Q4"
+            }
+        },
+        "folder": {
+            "name": "Legacy"
+        },
+        "annotations": []
+    }
+}

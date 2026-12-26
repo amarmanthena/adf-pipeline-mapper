@@ -1,0 +1,26 @@
+{
+    "name": "LS_Sftp_Finance",
+    "properties": {
+        "type": "Sftp",
+        "annotations": [],
+        "typeProperties": {
+            "host": "sftp.finance-partner.example",
+            "port": 22,
+            "skipHostKeyValidation": true,
+            "authenticationType": "Basic",
+            "userName": "larkspur_out",
+            "password": {
+                "type": "AzureKeyVaultSecret",
+                "store": {
+                    "referenceName": "LS_KeyVault",
+                    "type": "LinkedServiceReference"
+                },
+                "secretName": "sftp-finance-password"
+            }
+        },
+        "connectVia": {
+            "referenceName": "AutoResolveIntegrationRuntime",
+            "type": "IntegrationRuntimeReference"
+        }
+    }
+}

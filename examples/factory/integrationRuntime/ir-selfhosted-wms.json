@@ -1,0 +1,7 @@
+{
+    "name": "ir-selfhosted-wms",
+    "properties": {
+        "type": "SelfHosted",
+        "description": "Runs on the warehouse network to reach the on-premises WMS database."
+    }
+}

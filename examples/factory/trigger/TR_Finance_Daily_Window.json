@@ -1,0 +1,29 @@
+{
+    "name": "TR_Finance_Daily_Window",
+    "properties": {
+        "annotations": [],
+        "runtimeState": "Started",
+        "type": "TumblingWindowTrigger",
+        "pipeline": {
+            "pipelineReference": {
+                "referenceName": "PL_Export_Finance_Daily",
+                "type": "PipelineReference"
+            },
+            "parameters": {
+                "WindowStrat": "@trigger().outputs.windowStartTime",
+                "WindowEnd": "@trigger().outputs.windowEndTime"
+            }
+        },
+        "typeProperties": {
+            "frequency": "Hour",
+            "interval": 24,
+            "startTime": "2026-01-01T09:00:00Z",
+            "delay": "00:30:00",
+            "maxConcurrency": 1,
+            "retryPolicy": {
+                "count": 2,
+                "intervalInSeconds": 600
+            }
+        }
+    }
+}

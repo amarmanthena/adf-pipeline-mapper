@@ -1,0 +1,13 @@
+{
+    "name": "DS_OnPrem_WMS_Query",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "LS_OnPrem_WMS",
+            "type": "LinkedServiceReference"
+        },
+        "annotations": [],
+        "type": "SqlServerTable",
+        "schema": [],
+        "typeProperties": {}
+    }
+}

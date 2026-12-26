@@ -1,0 +1,48 @@
+{
+    "name": "DF_Clean_Ecom_Orders",
+    "properties": {
+        "type": "MappingDataFlow",
+        "folder": {
+            "name": "Ingest"
+        },
+        "description": "Dedupes web orders by order id and casts the API's strings to typed columns.",
+        "typeProperties": {
+            "sources": [
+                {
+                    "dataset": {
+                        "referenceName": "DS_Adls_Parquet",
+                        "type": "DatasetReference"
+                    },
+                    "name": "srcOrders"
+                }
+            ],
+            "sinks": [
+                {
+                    "dataset": {
+                        "referenceName": "DS_AzureSql_Table",
+                        "type": "DatasetReference"
+                    },
+                    "name": "sinkStgOrders"
+                }
+            ],
+            "transformations": [
+                {
+                    "name": "dedupeByOrderId"
+                },
+                {
+                    "name": "castTypes"
+                },
+                {
+                    "name": "dropTestOrders"
+                }
+            ],
+            "scriptLines": [
+                "source(allowSchemaDrift: true, validateSchema: false, format: 'parquet') ~> srcOrders",
+                "srcOrders aggregate(groupBy(order_id), each(match(true()), $$ = last($$))) ~> dedupeByOrderId",
+                "dedupeByOrderId derive(order_ts = toTimestamp(order_ts), total = toDecimal(total, 12, 2)) ~> castTypes",
+                "castTypes filter(!startsWith(email, 'test+')) ~> dropTestOrders",
+                "dropTestOrders sink(allowSchemaDrift: true, validateSchema: false, deletable: false, insertable: true, updateable: false, upsertable: false, truncate: true) ~> sinkStgOrders"
+            ]
+        }
+    }
+}
