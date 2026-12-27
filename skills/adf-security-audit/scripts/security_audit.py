@@ -371,8 +371,8 @@ PAGE_STYLE = """
 .filters{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .filters button{border:1px solid #c9d3e0;background:#fff;border-radius:6px;padding:4px 12px;cursor:pointer;font:13px system-ui,sans-serif}
 .filters button.on{background:#1b2533;color:#fff;border-color:#1b2533}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) 470px;gap:14px;align-items:start}
-aside td,aside th{overflow-wrap:normal;word-break:normal;font-size:12.5px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 510px;gap:14px;align-items:start}
+aside td,aside th{overflow-wrap:normal;word-break:normal;font-size:12.5px;padding:4px 5px}
 .box{background:#fff;border:1px solid #d8dee8;border-radius:8px;padding:12px}
 .finding{border:1px solid #d8dee8;border-left-width:5px;border-radius:6px;padding:10px 12px;margin-bottom:10px;background:#fff}
 .finding.high{border-left-color:#c62828}.finding.medium{border-left-color:#d98200}.finding.low{border-left-color:#8aa0bd}
