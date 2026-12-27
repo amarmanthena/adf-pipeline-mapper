@@ -552,15 +552,16 @@ PAGE_STYLE = """
 .tile{background:#fff;border:1px solid #d8dee8;border-radius:8px;padding:10px 14px;min-width:190px}
 .tile b{display:block;font-size:22px}.tile span{font-size:12.5px;color:#5b6b82}
 .tile.save b{color:#2e7d32}
-.cols{display:grid;grid-template-columns:1fr 360px;gap:14px;align-items:start}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:14px;align-items:start}
 .box{background:#fff;border:1px solid #d8dee8;border-radius:8px;padding:12px}
 .chart svg{max-width:100%;height:auto}
 .findings{list-style:none;padding:0;margin:6px 0}
 .findings li{padding:8px 10px;border-radius:6px;margin-bottom:8px;border-left:4px solid #8aa0bd;background:#fff;font-size:13.5px}
 .findings li.warning{border-color:#d98200;background:#fff8ec}
 .findings .save{float:right;font-weight:700;color:#2e7d32;margin-left:10px}
-.rates input{width:84px;font:13px system-ui,sans-serif;padding:2px 4px;border:1px solid #c9d3e0;border-radius:4px}
-.rates td{font-size:12.5px}
+.rates input{width:78px;font:13px system-ui,sans-serif;padding:2px 4px;border:1px solid #c9d3e0;border-radius:4px}
+.rates td,.rates th{font-size:12.5px;overflow-wrap:normal;word-break:normal}
+.rates .unit{display:block;font-size:11.5px;color:#5b6b82}
 td.num,th.num{text-align:right;white-space:nowrap}
 .note{font-size:12.5px;color:#5b6b82;background:#fffbe6;border:1px solid #f0e2a8;border-radius:6px;padding:8px 10px;margin:8px 0}
 @media (max-width:1000px){.cols{grid-template-columns:1fr}}
@@ -629,7 +630,7 @@ def render_html(result: dict, title: str, links: list | None = None) -> str:
         f'<td class="num"><span data-usage="a{i}">{h(money(price(a["monthly_usage"], R), cur))}</span></td></tr>'
         for i, a in enumerate(result["activities"][:15]))
     rrows = "".join(
-        f'<tr><td>{h(label)}</td><td>{h(unit)}</td><td><input type="number" min="0" step="any" data-rate="{k}" value="{R[k]}" '
+        f'<tr><td>{h(label)}<span class="unit">per {h(unit.replace("hours", "hour").replace("1,000 activity runs", "1,000 runs"))}</span></td><td><input type="number" min="0" step="any" data-rate="{k}" value="{R[k]}" '
         f'aria-label="{h(label)} rate"></td><td class="num">{_usage_text(k, s["monthly_usage"].get(k, 0))}</td></tr>'
         for k, (label, unit) in METERS.items())
     return ("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
@@ -654,7 +655,7 @@ def render_html(result: dict, title: str, links: list | None = None) -> str:
             "<h2 style=\"font-size:16px;margin:14px 0 6px\">Most expensive activities</h2>"
             f"<table><tr><th>Pipeline</th><th>Activity</th><th>Type</th><th class=\"num\">A month</th></tr>{arows}</table></div>"
             "</div><aside class=\"box rates\"><h2 style=\"font-size:16px;margin:0 0 6px\">Rates</h2>"
-            f"<table><tr><th>Meter</th><th>Unit</th><th>{h(cur)}</th><th class=\"num\">Usage a month</th></tr>{rrows}</table>"
+            f"<table><tr><th>Meter</th><th>{h(cur)}</th><th class=\"num\">Usage a month</th></tr>{rrows}</table>"
             "<button type=\"button\" id=\"reset\" class=\"back\">Reset to sample rates</button>"
             f"<p class=\"hint\">{s['usage_from_billing']} of {s['activity_runs']} activity runs carried ADF's own billing figures; "
             "the rest were estimated from their duration, rounded up to the minute the way ADF bills.</p></aside></div></div>\n"

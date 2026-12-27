@@ -1138,7 +1138,7 @@ PAGE_STYLE = """
 #detail h2{font-size:16px;margin:0 0 4px;overflow-wrap:anywhere}
 #detail dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12.5px;margin:8px 0}
 #detail dt{color:#5b6b82}#detail dd{margin:0;overflow-wrap:anywhere}
-.err{color:#c62828}
+.errmsg{color:#c62828}
 .tabs{display:flex;gap:6px;margin:10px 0 6px}.tabs button{border:1px solid #c9d3e0;background:#fff;border-radius:6px;padding:3px 10px;cursor:pointer}
 .tabs button.on{background:#1b2533;color:#fff}
 @media (max-width:1100px){.grid{grid-template-columns:1fr}#runs{position:static;max-height:260px}}
@@ -1192,7 +1192,7 @@ PAGE_SCRIPT = r"""
       var ps=Object.keys(r.parameters||{});if(ps.length)add(dl,'Parameters',ps.map(function(k){return k+' = '+r.parameters[k];}).join(', '));
       if(r.message)add(dl,'Message',r.message);
       if(mapUrl){var a=el('a',null,'Open '+r.pipeline+' in the pipeline map');a.href=mapUrl+'#'+encodeURIComponent(r.pipeline);det.appendChild(a);}}
-    if(r.error&&r.error.message){var e=el('p','err');e.textContent=(r.error.code?r.error.code+': ':'')+r.error.message;det.appendChild(e);}
+    if(r.error&&r.error.message){var e=el('p','errmsg');e.textContent=(r.error.code?r.error.code+': ':'')+r.error.message;det.appendChild(e);}
   }
   var folded={};
   function show(i,push){
