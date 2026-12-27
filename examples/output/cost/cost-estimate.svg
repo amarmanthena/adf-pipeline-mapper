@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 216" width="940" height="216" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" role="img" aria-label="Monthly cost by pipeline">
+<rect width="940" height="216" fill="#fff"/>
+<text x="16" y="28" font-size="16" font-weight="700" fill="#1b2533">About $180 a month, up to $142 of it avoidable</text>
+<text x="16" y="48" font-size="12" fill="#5b6b82">Illustrative sample rates, dated 2026-12-27. Monthly cost by top-level pipeline, including the child pipelines it runs.</text>
+<text x="16" y="95" font-size="12.5" fill="#1b2533">PL_Customer_Sync</text><text x="290" y="95" font-size="11" fill="#5b6b82" text-anchor="end">720 runs</text>
+<rect x="300.0" y="82" width="501.2" height="18" fill="#1565c0"/>
+<rect x="801.2" y="82" width="18.8" height="18" fill="#6a1b9a"/>
+<text x="826.0" y="95" font-size="12" fill="#1b2533">$112</text>
+<text x="16" y="125" font-size="12.5" fill="#1b2533">PL_Master_NightlyLoad</text><text x="290" y="125" font-size="11" fill="#5b6b82" text-anchor="end">30 runs</text>
+<rect x="300.0" y="112" width="234.9" height="18" fill="#00838f"/>
+<rect x="534.9" y="112" width="45.5" height="18" fill="#1565c0"/>
+<rect x="580.5" y="112" width="9.3" height="18" fill="#6a1b9a"/>
+<text x="595.8" y="125" font-size="12" fill="#1b2533">$62.44</text>
+<text x="16" y="155" font-size="12.5" fill="#1b2533">PL_Build_Dimensions</text><text x="290" y="155" font-size="11" fill="#5b6b82" text-anchor="end">5 runs</text>
+<rect x="300.0" y="142" width="27.2" height="18" fill="#00838f"/>
+<text x="333.2" y="155" font-size="12" fill="#1b2533">$5.89</text>
+<rect x="16" y="188" width="11" height="11" fill="#00838f"/><text x="31" y="198" font-size="11" fill="#5b6b82">data flow</text>
+<rect x="101.80000000000001" y="188" width="11" height="11" fill="#1565c0"/><text x="116.80000000000001" y="198" font-size="11" fill="#5b6b82">data movement</text>
+<rect x="212.40000000000003" y="188" width="11" height="11" fill="#ef6c00"/><text x="227.40000000000003" y="198" font-size="11" fill="#5b6b82">activities</text>
+<rect x="304.40000000000003" y="188" width="11" height="11" fill="#6a1b9a"/><text x="319.40000000000003" y="198" font-size="11" fill="#5b6b82">orchestration</text>
+</svg>

@@ -26,8 +26,27 @@ jobs:
         run: |
           python skills/adf-pipeline-mapper/scripts/adf_map.py examples/factory --out site \
             --title "Pipeline map: invented Larkspur Retail factory" \
+            --link "Run traces=runs/" --link "Costs=cost/" --link "Security=security/" \
             --link "Source on GitHub=https://github.com/amarmanthena/adf-pipeline-mapper"
           mv site/pipeline-map.html site/index.html
+      - name: Trace a week of invented runs
+        run: |
+          python skills/adf-run-trace/scripts/run_trace.py examples/runs --map site/pipeline-map.json --out site/runs \
+            --title "Run traces: invented Larkspur Retail factory" --map-url ../ \
+            --link "Costs=../cost/" --link "Security=../security/"
+          mv site/runs/run-trace.html site/runs/index.html
+      - name: Estimate what the runs cost
+        run: |
+          python skills/adf-cost-estimator/scripts/cost_estimate.py examples/runs --map site/pipeline-map.json --out site/cost \
+            --title "Cost estimate: invented Larkspur Retail factory" \
+            --link "Pipeline map=../" --link "Run traces=../runs/" --link "Security=../security/"
+          mv site/cost/cost-estimate.html site/cost/index.html
+      - name: Audit the factory's security
+        run: |
+          python skills/adf-security-audit/scripts/security_audit.py examples/factory --out site/security \
+            --title "Security audit: invented Larkspur Retail factory" --map-url ../ \
+            --link "Run traces=../runs/" --link "Costs=../cost/"
+          mv site/security/security-audit.html site/security/index.html
       - uses: actions/configure-pages@v6
         with:
           enablement: true

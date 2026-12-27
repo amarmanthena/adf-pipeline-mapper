@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cost estimate: invented Larkspur Retail factory</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1b2533;background:#f5f7fa}
+header{padding:16px 24px;background:#1b2533;color:#fff}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;color:#c6d0dd}
+header a{color:#9cc3ff}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.stat{background:#2b3a4f;border-radius:6px;padding:4px 10px;font-size:13px}
+.stat b{font-size:15px}
+.stat.err{background:#8e1f1f}
+.stat.warn{background:#7a5200}
+nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;background:#fff;border-bottom:1px solid #d8dee8;position:sticky;top:0;z-index:3}
+nav button,nav select{border:1px solid #c9d3e0;background:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;font:13px system-ui,sans-serif;color:#1b2533}
+nav button.on{background:#1b2533;color:#fff;border-color:#1b2533}
+nav .sep{flex:1}
+main{display:flex;min-height:calc(100vh - 160px)}
+#map{flex:1;overflow:auto;padding:12px;background:#fff;border-right:1px solid #d8dee8}
+#map svg{display:block;height:auto}
+#panel{width:460px;max-width:100%;overflow:auto;padding:16px 20px;max-height:calc(100vh - 50px);position:sticky;top:46px}
+#panel h2{margin:0 0 4px;font-size:18px;overflow-wrap:anywhere}
+#panel h3{margin:18px 0 6px;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:12.5px;margin:6px 0;background:#fff}
+th,td{border:1px solid #d8dee8;padding:4px 6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:#eef3fb}
+code{font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#eef1f5;padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
+pre.code{font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#1b2533;color:#e6edf3;padding:10px;border-radius:6px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.bad{color:#c62828}
+.muted{color:#5b6b82}
+.ok{color:#2e7d32}
+.hint{font-size:12.5px;color:#5b6b82}
+.legend{font-size:12.5px;margin:4px 0}
+.key{display:inline-flex;align-items:center;gap:4px;margin-right:10px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.cond{display:inline-block;border-radius:4px;padding:0 6px;font-size:11.5px;color:#fff;margin-right:4px}
+.c-succeeded{background:#2e7d32}.c-failed{background:#c62828}.c-completed{background:#1565c0}.c-skipped{background:#757575}
+ul.issues{list-style:none;padding:0;margin:8px 0}
+ul.issues li{padding:6px 8px;border-radius:6px;margin-bottom:6px;background:#fff;border-left:4px solid #8aa0bd;font-size:13px}
+ul.issues li.error{border-color:#c62828;background:#fff4f4}
+ul.issues li.warning{border-color:#d98200;background:#fff8ec}
+.sev{font-size:11px;text-transform:uppercase;font-weight:700;color:#5b6b82;margin-right:4px}
+li.error .sev{color:#c62828}
+li.warning .sev{color:#a86500}
+.tree{padding-left:18px}.tree ul{padding-left:18px}
+button.back,button.open{border:1px solid #c9d3e0;background:#fff;border-radius:6px;padding:3px 10px;cursor:pointer}
+button.back{margin-bottom:10px}
+[data-detail]{cursor:pointer}
+[data-detail]:focus{outline:none}
+.card:hover>rect.body,.card:focus>rect.body{stroke-width:2.4}
+.edge:hover path.line,.edge:focus path.line{stroke-width:3}
+svg.focus .card,svg.focus .edge{opacity:.25}
+svg.focus .on{opacity:1}
+.card.selected>rect.body{stroke:#f0a000;stroke-width:3}
+@media (max-width:900px){main{flex-direction:column}#panel{width:auto;max-height:none;position:static}}
+
+.wrap{max-width:1500px;margin:0 auto;padding:14px 18px}
+.insights{list-style:none;padding:0;margin:8px 0 14px}
+.insights li{padding:7px 10px;border-radius:6px;margin-bottom:6px;background:#fff;border-left:4px solid #8aa0bd;font-size:13.5px}
+.insights li.error{border-color:#c62828;background:#fff4f4}
+.insights li.warning{border-color:#d98200;background:#fff8ec}
+.insights li .sev{font-size:11px;text-transform:uppercase;font-weight:700;margin-right:6px;color:#5b6b82}
+.insights li.error .sev{color:#c62828}.insights li.warning .sev{color:#a86500}
+.grid{display:grid;grid-template-columns:250px 1fr 380px;gap:12px;align-items:start}
+.box{background:#fff;border:1px solid #d8dee8;border-radius:8px;padding:10px}
+#runs{max-height:calc(100vh - 120px);overflow:auto;position:sticky;top:10px}
+#runs h3{font-size:13px;margin:10px 0 4px;color:#37474f}
+#runs button{display:flex;justify-content:space-between;width:100%;border:1px solid transparent;background:none;text-align:left;
+  padding:3px 6px;border-radius:5px;cursor:pointer;font:12.5px system-ui,sans-serif;color:#1b2533}
+#runs button:hover{background:#eef3fb}#runs button.on{background:#1b2533;color:#fff}
+#runs button .st{font-size:11px;border-radius:3px;padding:0 4px;color:#fff;background:#2e7d32}
+#runs button .st.Failed{background:#c62828}#runs button .st.Unknown{background:#757575}
+#wf .head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+#wf .head h2{font-size:16px;margin:0}
+.axis{position:relative;height:18px;margin-left:var(--lw);border-bottom:1px solid #d8dee8;font-size:10.5px;color:#8a97a8}
+.axis span{position:absolute;transform:translateX(-50%)}
+.row{display:flex;align-items:center;height:22px;font-size:12.5px;cursor:pointer;border-radius:3px}
+.row:nth-child(even){background:#f7f9fc}.row:hover{background:#eef3fb}.row.sel{background:#fff3cd}
+.row .lab{width:var(--lw);flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px}
+.row .lab .tw{display:inline-block;width:14px;color:#5b6b82}
+.row.pipe .lab{font-weight:700}.row.notrun .lab{color:#8a97a8;font-style:italic}
+.row .track{position:relative;flex:1;height:100%}
+.row .bar{position:absolute;top:5px;height:12px;border-radius:2px;min-width:2px}
+.row .bar.crit{outline:2px solid #1b2533;outline-offset:0}
+.row .bar .pre{position:absolute;left:0;top:0;bottom:0;background:rgba(255,255,255,.55)}
+.row .dur{position:absolute;top:3px;font-size:11px;color:#5b6b82;white-space:nowrap}
+#detail h2{font-size:16px;margin:0 0 4px;overflow-wrap:anywhere}
+#detail dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12.5px;margin:8px 0}
+#detail dt{color:#5b6b82}#detail dd{margin:0;overflow-wrap:anywhere}
+.err{color:#c62828}
+.tabs{display:flex;gap:6px;margin:10px 0 6px}.tabs button{border:1px solid #c9d3e0;background:#fff;border-radius:6px;padding:3px 10px;cursor:pointer}
+.tabs button.on{background:#1b2533;color:#fff}
+@media (max-width:1100px){.grid{grid-template-columns:1fr}#runs{position:static;max-height:260px}}
+
+.tiles{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.tile{background:#fff;border:1px solid #d8dee8;border-radius:8px;padding:10px 14px;min-width:190px}
+.tile b{display:block;font-size:22px}.tile span{font-size:12.5px;color:#5b6b82}
+.tile.save b{color:#2e7d32}
+.cols{display:grid;grid-template-columns:1fr 360px;gap:14px;align-items:start}
+.box{background:#fff;border:1px solid #d8dee8;border-radius:8px;padding:12px}
+.chart svg{max-width:100%;height:auto}
+.findings{list-style:none;padding:0;margin:6px 0}
+.findings li{padding:8px 10px;border-radius:6px;margin-bottom:8px;border-left:4px solid #8aa0bd;background:#fff;font-size:13.5px}
+.findings li.warning{border-color:#d98200;background:#fff8ec}
+.findings .save{float:right;font-weight:700;color:#2e7d32;margin-left:10px}
+.rates input{width:84px;font:13px system-ui,sans-serif;padding:2px 4px;border:1px solid #c9d3e0;border-radius:4px}
+.rates td{font-size:12.5px}
+td.num,th.num{text-align:right;white-space:nowrap}
+.note{font-size:12.5px;color:#5b6b82;background:#fffbe6;border:1px solid #f0e2a8;border-radius:6px;padding:8px 10px;margin:8px 0}
+@media (max-width:1000px){.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>Cost estimate: invented Larkspur Retail factory</h1><p>Generated by <a href="https://github.com/amarmanthena/adf-pipeline-mapper">adf-cost-estimator</a> 0.2.0 from 32 top-level runs, 2026-12-14 to 2026-12-20.</p></header>
+<div class="wrap"><div class="note"><b>Illustrative sample rates, dated 2026-12-27.</b> The rates are rounded pay-as-you-go list prices for one US region, there so the sample has numbers. Real prices change and depend on region and agreement: type yours into the table on the right and every figure on this page updates.</div><div class="tiles"><div class="tile"><b id="t-total">$180</b><span>a month, projected over 30 days</span></div><div class="tile"><b id="t-year">$2,165</b><span>a year at this pace</span></div><div class="tile save"><b id="t-save">$142</b><span>a month the findings could save</span></div></div><div class="cols"><div><div class="box"><h2 style="font-size:16px;margin:0 0 6px">What to change</h2><ul class="findings"><li class="warning"><span class="save">saves <span data-usage="f0" data-neg>$94.49</span> a month</span><b>CopyChangedCustomers</b> · CopyChangedCustomers in PL_Customer_Sync runs with 32 DIU to copy a median of 414.1 KB, and every run is billed at least one minute at 32 DIU. Setting dataIntegrationUnits to 4 would cut its data movement cost by 88%, and it would barely slow down, because the copy waits on the source, not on DIUs.</li><li class="warning"><span class="save">saves <span data-usage="f1" data-neg>$34.18</span> a month</span><b>LoadDimCustomer</b> · LoadDimCustomer in PL_Build_Dimensions runs on 32 memory optimized cores to write a median of 12,003 rows, in 1m 33s of work after 4m 44s of cluster start. An 8-core general purpose cluster is the smallest size and is plenty for that much data.</li><li class="warning"><span class="save">saves <span data-usage="f2" data-neg>$6.89</span> a month</span><b>CleanOrders</b> · CleanOrders in PL_Ingest_Ecom_Orders runs on 16 general purpose cores to write a median of 43,998 rows, in 2m 19s of work after 3m 22s of cluster start. An 8-core general purpose cluster is the smallest size and is plenty for that much data.</li><li class="info"><span class="save">saves <span data-usage="f3" data-neg>$12.36</span> a month, partly counted above</span><b>RetryWholeSync</b> · RetryWholeSync in PL_Customer_Merge re-runs all of PL_Customer_Sync when one step fails (3 times in the log). A retry policy on the activity that fails would retry only that step, without copying the data again.</li><li class="info"><span class="save">saves <span data-usage="f4" data-neg>$6.83</span> a month</span><b>CopyStoreSales</b> · ForEachStore in PL_Ingest_POS_Sales copies 16 files a run one by one, and each CopyStoreSales is billed at least a full minute though it moves data for a median of 14 s. One Copy activity with a wildcard file path, or a file list, would be billed for the time it actually takes.</li><li class="info"><span class="save">saves <span data-usage="f5" data-neg>$5.01</span> a month, partly counted above</span><b>LoadDimCustomer</b> · LoadDimCustomer starts 6.0 s after CleanOrders finishes, in the same run, and then waits 4m 42s for a cluster of its own. Run both on one Azure integration runtime of the same size with a time to live of 10 minutes, and LoadDimCustomer picks up the warm cluster instead. The saving here assumes both on 8 general purpose cores.</li><li class="info"><b>PL_Master_NightlyLoad</b> · 3 runs of PL_Master_NightlyLoad in the log failed after doing most of their work, which then has to run again. <span class="muted">Spent: <span data-usage="s6">$6.02</span>.</span></li></ul></div><div class="box chart" style="margin-top:12px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 216" width="940" height="216" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" role="img" aria-label="Monthly cost by pipeline">
+<rect width="940" height="216" fill="#fff"/>
+<text x="16" y="28" font-size="16" font-weight="700" fill="#1b2533">About $180 a month, up to $142 of it avoidable</text>
+<text x="16" y="48" font-size="12" fill="#5b6b82">Illustrative sample rates, dated 2026-12-27. Monthly cost by top-level pipeline, including the child pipelines it runs.</text>
+<text x="16" y="95" font-size="12.5" fill="#1b2533">PL_Customer_Sync</text><text x="290" y="95" font-size="11" fill="#5b6b82" text-anchor="end">720 runs</text>
+<rect x="300.0" y="82" width="501.2" height="18" fill="#1565c0"/>
+<rect x="801.2" y="82" width="18.8" height="18" fill="#6a1b9a"/>
+<text x="826.0" y="95" font-size="12" fill="#1b2533">$112</text>
+<text x="16" y="125" font-size="12.5" fill="#1b2533">PL_Master_NightlyLoad</text><text x="290" y="125" font-size="11" fill="#5b6b82" text-anchor="end">30 runs</text>
+<rect x="300.0" y="112" width="234.9" height="18" fill="#00838f"/>
+<rect x="534.9" y="112" width="45.5" height="18" fill="#1565c0"/>
+<rect x="580.5" y="112" width="9.3" height="18" fill="#6a1b9a"/>
+<text x="595.8" y="125" font-size="12" fill="#1b2533">$62.44</text>
+<text x="16" y="155" font-size="12.5" fill="#1b2533">PL_Build_Dimensions</text><text x="290" y="155" font-size="11" fill="#5b6b82" text-anchor="end">5 runs</text>
+<rect x="300.0" y="142" width="27.2" height="18" fill="#00838f"/>
+<text x="333.2" y="155" font-size="12" fill="#1b2533">$5.89</text>
+<rect x="16" y="188" width="11" height="11" fill="#00838f"/><text x="31" y="198" font-size="11" fill="#5b6b82">data flow</text>
+<rect x="101.80000000000001" y="188" width="11" height="11" fill="#1565c0"/><text x="116.80000000000001" y="198" font-size="11" fill="#5b6b82">data movement</text>
+<rect x="212.40000000000003" y="188" width="11" height="11" fill="#ef6c00"/><text x="227.40000000000003" y="198" font-size="11" fill="#5b6b82">activities</text>
+<rect x="304.40000000000003" y="188" width="11" height="11" fill="#6a1b9a"/><text x="319.40000000000003" y="198" font-size="11" fill="#5b6b82">orchestration</text>
+</svg>
+</div><div class="box" style="margin-top:12px"><h2 style="font-size:16px;margin:0 0 6px">By pipeline</h2><table><tr><th>Pipeline</th><th>Started by</th><th class="num">Runs a month</th><th class="num">Per run</th><th class="num">A month</th><th>Basis</th></tr><tr><td>PL_Customer_Sync</td><td>TR_Hourly_CustomerSync</td><td class="num">720</td><td class="num"><span data-usage="pr0">$0.156</span></td><td class="num"><b data-usage="p0">$112</b></td><td class="muted">TR_Hourly_CustomerSync schedule</td></tr><tr><td>PL_Master_NightlyLoad</td><td>TR_Nightly_0200</td><td class="num">30</td><td class="num"><span data-usage="pr1">$2.08</span></td><td class="num"><b data-usage="p1">$62.44</b></td><td class="muted">TR_Nightly_0200 schedule</td></tr><tr><td>PL_Build_Dimensions</td><td>TR_StoreMaster_FileArrived</td><td class="num">5</td><td class="num"><span data-usage="pr2">$1.29</span></td><td class="num"><b data-usage="p2">$5.89</b></td><td class="muted">1 observed run, projected</td></tr></table><h2 style="font-size:16px;margin:14px 0 6px">Most expensive activities</h2><table><tr><th>Pipeline</th><th>Activity</th><th>Type</th><th class="num">A month</th></tr><tr><td>PL_Customer_Sync</td><td>CopyChangedCustomers</td><td>Copy</td><td class="num"><span data-usage="a0">$109</span></td></tr><tr><td>PL_Build_Dimensions</td><td>LoadDimCustomer</td><td>Data flow</td><td class="num"><span data-usage="a1">$42.74</span></td></tr><tr><td>PL_Ingest_Ecom_Orders</td><td>CleanOrders</td><td>Data flow</td><td class="num"><span data-usage="a2">$13.81</span></td></tr><tr><td>PL_Ingest_POS_Sales</td><td>CopyStoreSales</td><td>Copy</td><td class="num"><span data-usage="a3">$8.48</span></td></tr><tr><td>PL_Ingest_Ecom_Orders</td><td>CopyOrdersToLake</td><td>Copy</td><td class="num"><span data-usage="a4">$1.03</span></td></tr><tr><td>PL_Customer_Sync</td><td>LogSyncDone</td><td>Stored procedure</td><td class="num"><span data-usage="a5">$0.813</span></td></tr><tr><td>PL_Customer_Merge</td><td>MergeCustomers</td><td>Stored procedure</td><td class="num"><span data-usage="a6">$0.813</span></td></tr><tr><td>PL_Customer_Sync</td><td>ExecMergeCustomers</td><td>Execute Pipeline</td><td class="num"><span data-usage="a7">$0.810</span></td></tr><tr><td>PL_Build_Sales_Facts</td><td>CopyFactsToCurated</td><td>Copy</td><td class="num"><span data-usage="a8">$0.517</span></td></tr><tr><td>PL_Ingest_POS_Sales</td><td>SetLastStore</td><td>Set variable</td><td class="num"><span data-usage="a9">$0.480</span></td></tr><tr><td>PL_Refresh_Inventory</td><td>CopyStockLevels</td><td>Copy</td><td class="num"><span data-usage="a10">$0.333</span></td></tr><tr><td>PL_Refresh_Inventory</td><td>CheckSnapshotStatus</td><td>Web</td><td class="num"><span data-usage="a11">$0.194</span></td></tr><tr><td>PL_Refresh_Inventory</td><td>PauseBeforeRetry</td><td>Wait</td><td class="num"><span data-usage="a12">$0.193</span></td></tr><tr><td>PL_Customer_Merge</td><td>RetryWholeSync</td><td>Execute Pipeline</td><td class="num"><span data-usage="a13">$0.090</span></td></tr><tr><td>PL_Build_Dimensions</td><td>LoadDimProduct</td><td>Stored procedure</td><td class="num"><span data-usage="a14">$0.035</span></td></tr></table></div></div><aside class="box rates"><h2 style="font-size:16px;margin:0 0 6px">Rates</h2><table><tr><th>Meter</th><th>Unit</th><th>USD</th><th class="num">Usage a month</th></tr><tr><td>Orchestration, Azure runtime</td><td>1,000 activity runs</td><td><input type="number" min="0" step="any" data-rate="orch_azure" value="1.0" aria-label="Orchestration, Azure runtime rate"></td><td class="num">6,053 runs</td></tr><tr><td>Orchestration, self-hosted runtime</td><td>1,000 activity runs</td><td><input type="number" min="0" step="any" data-rate="orch_shir" value="1.5" aria-label="Orchestration, self-hosted runtime rate"></td><td class="num">17 runs</td></tr><tr><td>Data movement, Azure runtime</td><td>DIU-hours</td><td><input type="number" min="0" step="any" data-rate="move_azure" value="0.25" aria-label="Data movement, Azure runtime rate"></td><td class="num">469.99</td></tr><tr><td>Data movement, self-hosted runtime</td><td>hours</td><td><input type="number" min="0" step="any" data-rate="move_shir" value="0.1" aria-label="Data movement, self-hosted runtime rate"></td><td class="num">3.07</td></tr><tr><td>Pipeline activities, Azure runtime</td><td>hours</td><td><input type="number" min="0" step="any" data-rate="pipe_azure" value="0.005" aria-label="Pipeline activities, Azure runtime rate"></td><td class="num">0.50</td></tr><tr><td>Pipeline activities, self-hosted runtime</td><td>hours</td><td><input type="number" min="0" step="any" data-rate="pipe_shir" value="0.002" aria-label="Pipeline activities, self-hosted runtime rate"></td><td class="num">0.00</td></tr><tr><td>External activities, Azure runtime</td><td>hours</td><td><input type="number" min="0" step="any" data-rate="ext_azure" value="0.00025" aria-label="External activities, Azure runtime rate"></td><td class="num">33.65</td></tr><tr><td>External activities, self-hosted runtime</td><td>hours</td><td><input type="number" min="0" step="any" data-rate="ext_shir" value="0.0001" aria-label="External activities, self-hosted runtime rate"></td><td class="num">0.00</td></tr><tr><td>Data flow, general purpose</td><td>vCore-hours</td><td><input type="number" min="0" step="any" data-rate="df_general" value="0.274" aria-label="Data flow, general purpose rate"></td><td class="num">50.29</td></tr><tr><td>Data flow, memory optimized</td><td>vCore-hours</td><td><input type="number" min="0" step="any" data-rate="df_memory" value="0.343" aria-label="Data flow, memory optimized rate"></td><td class="num">124.52</td></tr></table><button type="button" id="reset" class="back">Reset to sample rates</button><p class="hint">310 of 574 activity runs carried ADF's own billing figures; the rest were estimated from their duration, rounded up to the minute the way ADF bills.</p></aside></div></div>
+<script type="application/json" id="data">{"rates":{"orch_azure":1.0,"orch_shir":1.5,"move_azure":0.25,"move_shir":0.1,"pipe_azure":0.005,"pipe_shir":0.002,"ext_azure":0.00025,"ext_shir":0.0001,"df_general":0.274,"df_memory":0.343},"currency":"USD","usage":{"total":{"orch_azure":6.053184,"ext_azure":33.646628,"orch_shir":0.017143,"move_shir":3.071143,"move_azure":469.987714,"df_general":50.286,"pipe_azure":0.501,"df_memory":124.519851},"p0":{"orch_azure":4.05,"move_azure":431.973,"ext_azure":27.054},"pr0":{"orch_azure":0.005625,"move_azure":0.599963,"ext_azure":0.037575},"p1":{"orch_azure":1.975714,"ext_azure":6.439714,"orch_shir":0.017143,"move_shir":3.071143,"move_azure":38.014714,"df_general":50.286,"pipe_azure":0.501,"df_memory":107.427857},"pr1":{"orch_azure":0.065857,"ext_azure":0.214657,"orch_shir":0.000571,"move_shir":0.102371,"move_azure":1.267157,"df_general":1.6762,"pipe_azure":0.0167,"df_memory":3.580929},"p2":{"orch_azure":0.02747,"df_memory":17.091994,"ext_azure":0.152914},"pr2":{"orch_azure":0.006,"df_memory":3.7333,"ext_azure":0.0334},"a0":{"orch_azure":0.81,"move_azure":431.973},"a1":{"orch_azure":0.034578,"df_memory":124.519851},"a2":{"orch_azure":0.03,"df_general":50.286},"a3":{"orch_azure":0.48,"move_azure":32.016},"a4":{"orch_azure":0.03,"move_azure":3.999},"a5":{"orch_azure":0.81,"ext_azure":13.527},"a6":{"orch_azure":0.81,"ext_azure":13.527},"a7":{"orch_azure":0.81},"a8":{"orch_azure":0.017143,"move_azure":1.999714},"a9":{"orch_azure":0.48},"a10":{"orch_shir":0.017143,"move_shir":3.071143},"a11":{"orch_azure":0.192857,"ext_azure":3.220714},"a12":{"orch_azure":0.192857},"a13":{"orch_azure":0.09},"a14":{"orch_azure":0.034578,"ext_azure":0.577457},"a15":{"orch_azure":0.034578,"ext_azure":0.577457},"a16":{"orch_azure":0.034578},"a17":{"orch_azure":0.034578},"a18":{"orch_azure":0.03,"pipe_azure":0.501},"a19":{"orch_azure":0.03,"ext_azure":0.501},"a20":{"orch_azure":0.03},"a21":{"orch_azure":0.03},"a22":{"orch_azure":0.03},"a23":{"orch_azure":0.03},"a24":{"orch_azure":0.03},"a25":{"orch_azure":0.03},"a26":{"orch_azure":0.03},"a27":{"orch_azure":0.017143,"ext_azure":1.143429},"a28":{"orch_azure":0.017143,"ext_azure":0.286286},"a29":{"orch_azure":0.017143,"ext_azure":0.286286},"a30":{"orch_azure":0.017143},"a31":{"orch_azure":0.017143},"a32":{"orch_azure":0.017143},"f0":{"move_azure":-377.976375},"f1":{"df_memory":-124.519851,"df_general":31.129963},"f2":{"df_general":-25.143},"f3":{"orch_azure":-0.36,"move_azure":-47.997,"ext_azure":-3.006},"f4":{"move_azure":-23.730286,"orch_azure":-0.9},"f5":{"df_general":-18.285543},"s6":{"orch_azure":0.144,"pipe_azure":0.0501,"move_azure":3.6015,"ext_azure":0.1503,"df_general":4.8,"df_memory":10.6666}},"findings":["f0","f1","f2","f4"]}</script>
+<script>
+(function(){
+  var D=JSON.parse(document.getElementById('data').textContent), R={};
+  Object.keys(D.rates).forEach(function(k){R[k]=D.rates[k];});
+  function cost(u){var t=0;Object.keys(u||{}).forEach(function(k){t+=(u[k]||0)*(R[k]||0);});return t;}
+  function money(v){var a=Math.abs(v),s=D.currency==='USD'?'$':'',x=s?'':' '+D.currency;
+    if(a>=100)return s+Math.round(v).toLocaleString('en-US')+x;if(a>=1)return s+v.toFixed(2)+x;return s+v.toFixed(3)+x;}
+  function update(){
+    document.querySelectorAll('[data-usage]').forEach(function(el){var u=D.usage[el.getAttribute('data-usage')];
+      var v=cost(u);if(el.hasAttribute('data-neg'))v=-v;el.textContent=money(v);});
+    var total=cost(D.usage.total),save=0;D.findings.forEach(function(k){var v=-cost(D.usage[k]);if(v>0)save+=v;});
+    document.getElementById('t-total').textContent=money(total);document.getElementById('t-save').textContent=money(save);
+    document.getElementById('t-year').textContent=money(total*12);
+  }
+  document.querySelectorAll('.rates input').forEach(function(inp){inp.addEventListener('input',function(){
+    var v=parseFloat(inp.value);if(!isNaN(v)&&v>=0){R[inp.getAttribute('data-rate')]=v;update();}});});
+  var reset=document.getElementById('reset');if(reset)reset.addEventListener('click',function(){
+    document.querySelectorAll('.rates input').forEach(function(inp){var k=inp.getAttribute('data-rate');inp.value=D.rates[k];R[k]=D.rates[k];});update();});
+  update();
+})();
+</script>
+</body>
+</html>

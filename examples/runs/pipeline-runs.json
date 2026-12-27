@@ -1,0 +1,2015 @@
+{
+ "value": [
+  {
+   "runId": "4b38a5a6-8e7a-44d2-a30c-5b09ffdde052",
+   "runGroupId": "4b38a5a6-8e7a-44d2-a30c-5b09ffdde052",
+   "isLatest": true,
+   "pipelineName": "PL_Master_NightlyLoad",
+   "parameters": {},
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "TR_Nightly_0200",
+    "id": "4a3d391c-1852-480f-b450-609e890f6f48",
+    "invokedByType": "ScheduleTrigger"
+   },
+   "lastUpdated": "2026-12-14T10:28:34.1790000Z",
+   "runStart": "2026-12-14T10:00:07.6460000Z",
+   "runEnd": "2026-12-14T10:28:34.1790000Z",
+   "durationInMs": 1706533,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "291392b8-6e0e-490c-9bfc-91ead8036f78",
+   "runGroupId": "291392b8-6e0e-490c-9bfc-91ead8036f78",
+   "isLatest": true,
+   "pipelineName": "PL_Refresh_Inventory",
+   "parameters": {
+    "WarehouseId": "WH01",
+    "LoadDate": "2026-12-14"
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecRefreshInventory",
+    "id": "6c4a52a2-27fd-4f42-8261-e6661a0e367c",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Master_NightlyLoad",
+    "pipelineRunId": "4b38a5a6-8e7a-44d2-a30c-5b09ffdde052"
+   },
+   "lastUpdated": "2026-12-14T10:24:03.0740000Z",
+   "runStart": "2026-12-14T10:00:10.7370000Z",
+   "runEnd": "2026-12-14T10:24:03.0740000Z",
+   "durationInMs": 1432337,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "d475f9e1-805f-4c3c-9ac4-868a4da0dc5c",
+   "runGroupId": "d475f9e1-805f-4c3c-9ac4-868a4da0dc5c",
+   "isLatest": true,
+   "pipelineName": "PL_Ingest_Ecom_Orders",
+   "parameters": {
+    "LoadDate": "2026-12-14"
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecIngestEcom",
+    "id": "280f60e4-7929-496d-8b91-94b9a044aaf1",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Master_NightlyLoad",
+    "pipelineRunId": "4b38a5a6-8e7a-44d2-a30c-5b09ffdde052"
+   },
+   "lastUpdated": "2026-12-14T10:07:47.0770000Z",
+   "runStart": "2026-12-14T10:00:11.2720000Z",
+   "runEnd": "2026-12-14T10:07:47.0770000Z",
+   "durationInMs": 455805,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "8c15160f-794d-4908-bda3-56c3f932e395",
+   "runGroupId": "8c15160f-794d-4908-bda3-56c3f932e395",
+   "isLatest": true,
+   "pipelineName": "PL_Ingest_POS_Sales",
+   "parameters": {
+    "LoadDate": "2026-12-14",
+    "StoreGroup": "all"
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecIngestPOS",
+    "id": "f78b9d1d-2dfe-4221-bc2d-f864ff2e055e",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Master_NightlyLoad",
+    "pipelineRunId": "4b38a5a6-8e7a-44d2-a30c-5b09ffdde052"
+   },
+   "lastUpdated": "2026-12-14T10:02:47.1750000Z",
+   "runStart": "2026-12-14T10:00:11.5310000Z",
+   "runEnd": "2026-12-14T10:02:47.1750000Z",
+   "durationInMs": 155644,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "be82d363-089a-41bc-af78-bc3da24b2251",
+   "runGroupId": "be82d363-089a-41bc-af78-bc3da24b2251",
+   "isLatest": true,
+   "pipelineName": "PL_Build_Dimensions",
+   "parameters": {},
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecBuildDimensions",
+    "id": "c8a897c3-9449-4a5a-8e9e-fbf940b377c2",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Master_NightlyLoad",
+    "pipelineRunId": "4b38a5a6-8e7a-44d2-a30c-5b09ffdde052"
+   },
+   "lastUpdated": "2026-12-14T10:14:29.7090000Z",
+   "runStart": "2026-12-14T10:07:50.9190000Z",
+   "runEnd": "2026-12-14T10:14:29.7090000Z",
+   "durationInMs": 398789,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "1e504824-0453-452b-b91e-162dbe7b489d",
+   "runGroupId": "1e504824-0453-452b-b91e-162dbe7b489d",
+   "isLatest": true,
+   "pipelineName": "PL_Build_Sales_Facts",
+   "parameters": {
+    "LoadDate": "2026-12-14"
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecBuildFacts",
+    "id": "e7264ec3-f2d3-4dbb-b759-655ae4162af0",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Master_NightlyLoad",
+    "pipelineRunId": "4b38a5a6-8e7a-44d2-a30c-5b09ffdde052"
+   },
+   "lastUpdated": "2026-12-14T10:28:29.8050000Z",
+   "runStart": "2026-12-14T10:24:07.5710000Z",
+   "runEnd": "2026-12-14T10:28:29.8050000Z",
+   "durationInMs": 262234,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "756fb2a7-1c07-470a-95cb-21e024665f31",
+   "runGroupId": "756fb2a7-1c07-470a-95cb-21e024665f31",
+   "isLatest": true,
+   "pipelineName": "PL_Master_NightlyLoad",
+   "parameters": {},
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "TR_Nightly_0200",
+    "id": "c1ada44e-0ebf-4b27-bb64-b8d56d199b16",
+    "invokedByType": "ScheduleTrigger"
+   },
+   "lastUpdated": "2026-12-15T10:28:08.4630000Z",
+   "runStart": "2026-12-15T10:00:09.3140000Z",
+   "runEnd": "2026-12-15T10:28:08.4630000Z",
+   "durationInMs": 1679149,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "93dd14b4-3e12-4f14-8e0f-003223c43ed6",
+   "runGroupId": "93dd14b4-3e12-4f14-8e0f-003223c43ed6",
+   "isLatest": true,
+   "pipelineName": "PL_Ingest_Ecom_Orders",
+   "parameters": {
+    "LoadDate": "2026-12-15"
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecIngestEcom",
+    "id": "af535086-0411-4b08-8250-8390f98c2a8a",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Master_NightlyLoad",
+    "pipelineRunId": "756fb2a7-1c07-470a-95cb-21e024665f31"
+   },
+   "lastUpdated": "2026-12-15T10:07:24.4970000Z",
+   "runStart": "2026-12-15T10:00:12.7940000Z",
+   "runEnd": "2026-12-15T10:07:24.4970000Z",
+   "durationInMs": 431703,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "55671da9-4a0c-41c0-84e6-3a71a60713aa",
+   "runGroupId": "55671da9-4a0c-41c0-84e6-3a71a60713aa",
+   "isLatest": true,
+   "pipelineName": "PL_Refresh_Inventory",
+   "parameters": {
+    "WarehouseId": "WH01",
+    "LoadDate": "2026-12-15"
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecRefreshInventory",
+    "id": "970952be-fc31-4b0d-b2b5-ffd33af25457",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Master_NightlyLoad",
+    "pipelineRunId": "756fb2a7-1c07-470a-95cb-21e024665f31"
+   },
+   "lastUpdated": "2026-12-15T10:23:21.0130000Z",
+   "runStart": "2026-12-15T10:00:13.2730000Z",
+   "runEnd": "2026-12-15T10:23:21.0130000Z",
+   "durationInMs": 1387740,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "58dcbd30-a7f6-4547-8da5-b8b91574b4a3",
+   "runGroupId": "58dcbd30-a7f6-4547-8da5-b8b91574b4a3",
+   "isLatest": true,
+   "pipelineName": "PL_Ingest_POS_Sales",
+   "parameters": {
+    "LoadDate": "2026-12-15",
+    "StoreGroup": "all"
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecIngestPOS",
+    "id": "80e088d7-6442-4562-af1d-4bc699f5208b",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Master_NightlyLoad",
+    "pipelineRunId": "756fb2a7-1c07-470a-95cb-21e024665f31"
+   },
+   "lastUpdated": "2026-12-15T10:02:54.5130000Z",
+   "runStart": "2026-12-15T10:00:13.6260000Z",
+   "runEnd": "2026-12-15T10:02:54.5130000Z",
+   "durationInMs": 160887,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "c08c114c-d06e-48cb-a4b9-dc07dfdaa3d1",
+   "runGroupId": "c08c114c-d06e-48cb-a4b9-dc07dfdaa3d1",
+   "isLatest": true,
+   "pipelineName": "PL_Build_Dimensions",
+   "parameters": {},
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecBuildDimensions",
+    "id": "91079fc7-a028-4c09-9fb6-4c97cc1c79e7",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Master_NightlyLoad",
+    "pipelineRunId": "756fb2a7-1c07-470a-95cb-21e024665f31"
+   },
+   "lastUpdated": "2026-12-15T10:13:26.7640000Z",
+   "runStart": "2026-12-15T10:07:28.8230000Z",
+   "runEnd": "2026-12-15T10:13:26.7640000Z",
+   "durationInMs": 357940,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "f9f59ed5-fd1e-4a0d-9a3a-d512d6d0e74b",
+   "runGroupId": "f9f59ed5-fd1e-4a0d-9a3a-d512d6d0e74b",
+   "isLatest": true,
+   "pipelineName": "PL_Build_Sales_Facts",
+   "parameters": {
+    "LoadDate": "2026-12-15"
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecBuildFacts",
+    "id": "33c76c25-528b-4bd2-9a2f-b83298f87181",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Master_NightlyLoad",
+    "pipelineRunId": "756fb2a7-1c07-470a-95cb-21e024665f31"
+   },
+   "lastUpdated": "2026-12-15T10:28:04.3340000Z",
+   "runStart": "2026-12-15T10:23:24.7290000Z",
+   "runEnd": "2026-12-15T10:28:04.3340000Z",
+   "durationInMs": 279605,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "74f625ba-b7c0-436f-90dc-a65b0303a53a",
+   "runGroupId": "74f625ba-b7c0-436f-90dc-a65b0303a53a",
+   "isLatest": true,
+   "pipelineName": "PL_Master_NightlyLoad",
+   "parameters": {},
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "TR_Nightly_0200",
+    "id": "bbfb6817-f238-47b0-a00a-1ae2a1f65283",
+    "invokedByType": "ScheduleTrigger"
+   },
+   "lastUpdated": "2026-12-16T10:25:33.9450000Z",
+   "runStart": "2026-12-16T10:00:04.1320000Z",
+   "runEnd": "2026-12-16T10:25:33.9450000Z",
+   "durationInMs": 1529813,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "a6808cad-15a8-43ae-a496-a4150ef6720e",
+   "runGroupId": "a6808cad-15a8-43ae-a496-a4150ef6720e",
+   "isLatest": true,
+   "pipelineName": "PL_Ingest_POS_Sales",
+   "parameters": {
+    "LoadDate": "2026-12-16",
+    "StoreGroup": "all"
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecIngestPOS",
+    "id": "4bce90c6-5fd2-4628-8a73-4145eff43100",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Master_NightlyLoad",
+    "pipelineRunId": "74f625ba-b7c0-436f-90dc-a65b0303a53a"
+   },
+   "lastUpdated": "2026-12-16T10:03:03.0240000Z",
+   "runStart": "2026-12-16T10:00:07.5920000Z",
+   "runEnd": "2026-12-16T10:03:03.0240000Z",
+   "durationInMs": 175432,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "fa6f1787-b4c9-444b-b1d1-23f970b59ba6",
+   "runGroupId": "fa6f1787-b4c9-444b-b1d1-23f970b59ba6",
+   "isLatest": true,
+   "pipelineName": "PL_Refresh_Inventory",
+   "parameters": {
+    "WarehouseId": "WH01",
+    "LoadDate": "2026-12-16"
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecRefreshInventory",
+    "id": "bbebd1aa-6f97-4024-8b81-333b6b8673ec",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Master_NightlyLoad",
+    "pipelineRunId": "74f625ba-b7c0-436f-90dc-a65b0303a53a"
+   },
+   "lastUpdated": "2026-12-16T10:20:58.5810000Z",
+   "runStart": "2026-12-16T10:00:08.3540000Z",
+   "runEnd": "2026-12-16T10:20:58.5810000Z",
+   "durationInMs": 1250227,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "7eb4971b-2272-4a3e-916d-5980b052300d",
+   "runGroupId": "7eb4971b-2272-4a3e-916d-5980b052300d",
+   "isLatest": true,
+   "pipelineName": "PL_Ingest_Ecom_Orders",
+   "parameters": {
+    "LoadDate": "2026-12-16"
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecIngestEcom",
+    "id": "ec2bafc6-8f07-465b-ab1d-3f3e0f4bbb5a",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Master_NightlyLoad",
+    "pipelineRunId": "74f625ba-b7c0-436f-90dc-a65b0303a53a"
+   },
+   "lastUpdated": "2026-12-16T10:08:09.4440000Z",
+   "runStart": "2026-12-16T10:00:08.5270000Z",
+   "runEnd": "2026-12-16T10:08:09.4440000Z",
+   "durationInMs": 480917,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "7f9f9f77-0eaa-4b4c-8df0-5b7d8c8e80ab",
+   "runGroupId": "7f9f9f77-0eaa-4b4c-8df0-5b7d8c8e80ab",
+   "isLatest": true,
+   "pipelineName": "PL_Build_Dimensions",
+   "parameters": {},
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecBuildDimensions",
+    "id": "aca24d5b-f7b7-4498-b6d1-3fc4b7608964",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Master_NightlyLoad",
+    "pipelineRunId": "74f625ba-b7c0-436f-90dc-a65b0303a53a"
+   },
+   "lastUpdated": "2026-12-16T10:14:28.9550000Z",
+   "runStart": "2026-12-16T10:08:13.1730000Z",
+   "runEnd": "2026-12-16T10:14:28.9550000Z",
+   "durationInMs": 375781,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "a21e0757-a544-407f-a146-d2422d1791f0",
+   "runGroupId": "a21e0757-a544-407f-a146-d2422d1791f0",
+   "isLatest": true,
+   "pipelineName": "PL_Build_Sales_Facts",
+   "parameters": {
+    "LoadDate": "2026-12-16"
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecBuildFacts",
+    "id": "1135a432-16a4-4b43-ae64-ccd604752566",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Master_NightlyLoad",
+    "pipelineRunId": "74f625ba-b7c0-436f-90dc-a65b0303a53a"
+   },
+   "lastUpdated": "2026-12-16T10:25:29.6380000Z",
+   "runStart": "2026-12-16T10:21:02.5050000Z",
+   "runEnd": "2026-12-16T10:25:29.6380000Z",
+   "durationInMs": 267132,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "209bf20e-7e5a-447e-a766-6888c765fa5a",
+   "runGroupId": "209bf20e-7e5a-447e-a766-6888c765fa5a",
+   "isLatest": true,
+   "pipelineName": "PL_Master_NightlyLoad",
+   "parameters": {},
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "TR_Nightly_0200",
+    "id": "88fdd0c7-398c-46a9-a309-adb34b6c0c4b",
+    "invokedByType": "ScheduleTrigger"
+   },
+   "lastUpdated": "2026-12-17T10:25:04.7880000Z",
+   "runStart": "2026-12-17T10:00:09.7090000Z",
+   "runEnd": "2026-12-17T10:25:04.7880000Z",
+   "durationInMs": 1495079,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "f77ee36d-c13c-4286-878a-7c37d7638e5e",
+   "runGroupId": "f77ee36d-c13c-4286-878a-7c37d7638e5e",
+   "isLatest": true,
+   "pipelineName": "PL_Ingest_POS_Sales",
+   "parameters": {
+    "LoadDate": "2026-12-17",
+    "StoreGroup": "all"
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecIngestPOS",
+    "id": "cf4ee443-1b01-4e72-88b4-8b7a5c9d779b",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Master_NightlyLoad",
+    "pipelineRunId": "209bf20e-7e5a-447e-a766-6888c765fa5a"
+   },
+   "lastUpdated": "2026-12-17T10:03:02.2230000Z",
+   "runStart": "2026-12-17T10:00:13.0300000Z",
+   "runEnd": "2026-12-17T10:03:02.2230000Z",
+   "durationInMs": 169193,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "bf1b4360-c814-4e22-8687-fcd4851fee2c",
+   "runGroupId": "bf1b4360-c814-4e22-8687-fcd4851fee2c",
+   "isLatest": true,
+   "pipelineName": "PL_Ingest_Ecom_Orders",
+   "parameters": {
+    "LoadDate": "2026-12-17"
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecIngestEcom",
+    "id": "bb4cb6fd-efc9-4c53-a4c1-84b2828ba2b3",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Master_NightlyLoad",
+    "pipelineRunId": "209bf20e-7e5a-447e-a766-6888c765fa5a"
+   },
+   "lastUpdated": "2026-12-17T10:07:56.5620000Z",
+   "runStart": "2026-12-17T10:00:13.1900000Z",
+   "runEnd": "2026-12-17T10:07:56.5620000Z",
+   "durationInMs": 463372,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "20168727-fdee-4832-aa6f-ef109b444cf3",
+   "runGroupId": "20168727-fdee-4832-aa6f-ef109b444cf3",
+   "isLatest": true,
+   "pipelineName": "PL_Refresh_Inventory",
+   "parameters": {
+    "WarehouseId": "WH01",
+    "LoadDate": "2026-12-17"
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecRefreshInventory",
+    "id": "50a05494-580f-4e5c-b995-045fc4b0beb2",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Master_NightlyLoad",
+    "pipelineRunId": "209bf20e-7e5a-447e-a766-6888c765fa5a"
+   },
+   "lastUpdated": "2026-12-17T10:20:36.5920000Z",
+   "runStart": "2026-12-17T10:00:14.0790000Z",
+   "runEnd": "2026-12-17T10:20:36.5920000Z",
+   "durationInMs": 1222513,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "9fc7a0ab-c258-4535-ac50-7938ad5d3356",
+   "runGroupId": "9fc7a0ab-c258-4535-ac50-7938ad5d3356",
+   "isLatest": true,
+   "pipelineName": "PL_Build_Dimensions",
+   "parameters": {},
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecBuildDimensions",
+    "id": "eee3eaf0-5588-4c43-b911-9038447ef1d7",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Master_NightlyLoad",
+    "pipelineRunId": "209bf20e-7e5a-447e-a766-6888c765fa5a"
+   },
+   "lastUpdated": "2026-12-17T10:14:27.1230000Z",
+   "runStart": "2026-12-17T10:07:59.6470000Z",
+   "runEnd": "2026-12-17T10:14:27.1230000Z",
+   "durationInMs": 387475,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "61e4013d-3da8-479a-bf4e-45980151abda",
+   "runGroupId": "61e4013d-3da8-479a-bf4e-45980151abda",
+   "isLatest": true,
+   "pipelineName": "PL_Build_Sales_Facts",
+   "parameters": {
+    "LoadDate": "2026-12-17"
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecBuildFacts",
+    "id": "812e0d93-d3bd-453e-b8a6-fcbb4296aa7e",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Master_NightlyLoad",
+    "pipelineRunId": "209bf20e-7e5a-447e-a766-6888c765fa5a"
+   },
+   "lastUpdated": "2026-12-17T10:24:59.9940000Z",
+   "runStart": "2026-12-17T10:20:41.0480000Z",
+   "runEnd": "2026-12-17T10:24:59.9940000Z",
+   "durationInMs": 258946,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "a029fdcc-0457-41b1-87b2-255b4f589255",
+   "runGroupId": "a029fdcc-0457-41b1-87b2-255b4f589255",
+   "isLatest": true,
+   "pipelineName": "PL_Build_Dimensions",
+   "parameters": {},
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "TR_StoreMaster_FileArrived",
+    "id": "6fdb0feb-0c6e-4294-bdf4-a74d7f9940a2",
+    "invokedByType": "BlobEventsTrigger"
+   },
+   "lastUpdated": "2026-12-17T15:48:25.8530000Z",
+   "runStart": "2026-12-17T15:42:09.0000000Z",
+   "runEnd": "2026-12-17T15:48:25.8530000Z",
+   "durationInMs": 376853,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "2187054d-87fd-40e4-ac9f-d1b4d36fd177",
+   "runGroupId": "2187054d-87fd-40e4-ac9f-d1b4d36fd177",
+   "isLatest": true,
+   "pipelineName": "PL_Master_NightlyLoad",
+   "parameters": {},
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "TR_Nightly_0200",
+    "id": "5360cfa4-ce25-4301-87fc-0a531f378df2",
+    "invokedByType": "ScheduleTrigger"
+   },
+   "lastUpdated": "2026-12-18T10:14:17.9460000Z",
+   "runStart": "2026-12-18T10:00:07.9770000Z",
+   "runEnd": "2026-12-18T10:14:17.9460000Z",
+   "durationInMs": 849969,
+   "status": "Failed",
+   "message": "Operation on target ExecRefreshInventory failed: Missing value for required parameter 'WarehouseId' of pipeline 'PL_Refresh_Inventory'."
+  },
+  {
+   "runId": "e13c3cef-1493-46eb-9c4a-2670fb6eb680",
+   "runGroupId": "e13c3cef-1493-46eb-9c4a-2670fb6eb680",
+   "isLatest": true,
+   "pipelineName": "PL_Ingest_POS_Sales",
+   "parameters": {
+    "LoadDate": "2026-12-18",
+    "StoreGroup": "all"
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecIngestPOS",
+    "id": "311f5ecc-70b0-4478-a953-19cf7112139a",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Master_NightlyLoad",
+    "pipelineRunId": "2187054d-87fd-40e4-ac9f-d1b4d36fd177"
+   },
+   "lastUpdated": "2026-12-18T10:03:23.7460000Z",
+   "runStart": "2026-12-18T10:00:11.9720000Z",
+   "runEnd": "2026-12-18T10:03:23.7460000Z",
+   "durationInMs": 191774,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "b0f60154-704d-47a5-a4c6-363e1ff2a1f1",
+   "runGroupId": "b0f60154-704d-47a5-a4c6-363e1ff2a1f1",
+   "isLatest": true,
+   "pipelineName": "PL_Ingest_Ecom_Orders",
+   "parameters": {
+    "LoadDate": "2026-12-18"
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecIngestEcom",
+    "id": "8ec4f41d-85c4-43d6-b103-cbba9d3b34f2",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Master_NightlyLoad",
+    "pipelineRunId": "2187054d-87fd-40e4-ac9f-d1b4d36fd177"
+   },
+   "lastUpdated": "2026-12-18T10:07:38.8340000Z",
+   "runStart": "2026-12-18T10:00:12.2990000Z",
+   "runEnd": "2026-12-18T10:07:38.8340000Z",
+   "durationInMs": 446535,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "b1da7d0a-d67f-4248-a473-520d3cb9915c",
+   "runGroupId": "b1da7d0a-d67f-4248-a473-520d3cb9915c",
+   "isLatest": true,
+   "pipelineName": "PL_Build_Dimensions",
+   "parameters": {},
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecBuildDimensions",
+    "id": "40d449b1-44eb-45ad-910f-ac30d3acdeaf",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Master_NightlyLoad",
+    "pipelineRunId": "2187054d-87fd-40e4-ac9f-d1b4d36fd177"
+   },
+   "lastUpdated": "2026-12-18T10:14:15.2450000Z",
+   "runStart": "2026-12-18T10:07:42.7560000Z",
+   "runEnd": "2026-12-18T10:14:15.2450000Z",
+   "durationInMs": 392489,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "67bcdf99-4650-434d-88c1-6f84d5366aae",
+   "runGroupId": "67bcdf99-4650-434d-88c1-6f84d5366aae",
+   "isLatest": true,
+   "pipelineName": "PL_Master_NightlyLoad",
+   "parameters": {},
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "TR_Nightly_0200",
+    "id": "460d414e-30ab-4df6-a735-c66681b4def7",
+    "invokedByType": "ScheduleTrigger"
+   },
+   "lastUpdated": "2026-12-19T10:13:17.9660000Z",
+   "runStart": "2026-12-19T10:00:04.3880000Z",
+   "runEnd": "2026-12-19T10:13:17.9660000Z",
+   "durationInMs": 793578,
+   "status": "Failed",
+   "message": "Operation on target ExecRefreshInventory failed: Missing value for required parameter 'WarehouseId' of pipeline 'PL_Refresh_Inventory'."
+  },
+  {
+   "runId": "777c4db2-059c-42df-891b-100b3f7f6943",
+   "runGroupId": "777c4db2-059c-42df-891b-100b3f7f6943",
+   "isLatest": true,
+   "pipelineName": "PL_Ingest_POS_Sales",
+   "parameters": {
+    "LoadDate": "2026-12-19",
+    "StoreGroup": "all"
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecIngestPOS",
+    "id": "977518ae-8400-4588-81a4-5490d5f31ba1",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Master_NightlyLoad",
+    "pipelineRunId": "67bcdf99-4650-434d-88c1-6f84d5366aae"
+   },
+   "lastUpdated": "2026-12-19T10:02:59.0280000Z",
+   "runStart": "2026-12-19T10:00:07.5020000Z",
+   "runEnd": "2026-12-19T10:02:59.0280000Z",
+   "durationInMs": 171526,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "d839a1dd-ef84-4438-9c0b-69ee3b5d97a4",
+   "runGroupId": "d839a1dd-ef84-4438-9c0b-69ee3b5d97a4",
+   "isLatest": true,
+   "pipelineName": "PL_Ingest_Ecom_Orders",
+   "parameters": {
+    "LoadDate": "2026-12-19"
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecIngestEcom",
+    "id": "f03b2819-5adc-4e36-8047-f7c6dc222aef",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Master_NightlyLoad",
+    "pipelineRunId": "67bcdf99-4650-434d-88c1-6f84d5366aae"
+   },
+   "lastUpdated": "2026-12-19T10:06:40.7730000Z",
+   "runStart": "2026-12-19T10:00:07.9260000Z",
+   "runEnd": "2026-12-19T10:06:40.7730000Z",
+   "durationInMs": 392847,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "c296e054-d62d-4279-a5cf-50c0f67973bf",
+   "runGroupId": "c296e054-d62d-4279-a5cf-50c0f67973bf",
+   "isLatest": true,
+   "pipelineName": "PL_Build_Dimensions",
+   "parameters": {},
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecBuildDimensions",
+    "id": "772f74bc-0296-4796-8535-840c6d2fd5f4",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Master_NightlyLoad",
+    "pipelineRunId": "67bcdf99-4650-434d-88c1-6f84d5366aae"
+   },
+   "lastUpdated": "2026-12-19T10:13:15.9080000Z",
+   "runStart": "2026-12-19T10:06:44.2020000Z",
+   "runEnd": "2026-12-19T10:13:15.9080000Z",
+   "durationInMs": 391706,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "81baf12e-3fe9-4a02-9512-7bd7a442b1c0",
+   "runGroupId": "81baf12e-3fe9-4a02-9512-7bd7a442b1c0",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Sync",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "TR_Hourly_CustomerSync",
+    "id": "7a534b14-67f2-4838-a90b-d0822475929c",
+    "invokedByType": "ScheduleTrigger"
+   },
+   "lastUpdated": "2026-12-20T00:15:43.6100000Z",
+   "runStart": "2026-12-20T00:15:05.8100000Z",
+   "runEnd": "2026-12-20T00:15:43.6100000Z",
+   "durationInMs": 37800,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "e9fa6ac5-254a-4e70-ac68-6f9f566adbf7",
+   "runGroupId": "e9fa6ac5-254a-4e70-ac68-6f9f566adbf7",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Merge",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecMergeCustomers",
+    "id": "c2710971-152c-4187-bcbb-fd8d4bba2017",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Customer_Sync",
+    "pipelineRunId": "81baf12e-3fe9-4a02-9512-7bd7a442b1c0"
+   },
+   "lastUpdated": "2026-12-20T00:15:56.1970000Z",
+   "runStart": "2026-12-20T00:15:38.9420000Z",
+   "runEnd": "2026-12-20T00:15:56.1970000Z",
+   "durationInMs": 17255,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "7af166ab-9d26-440c-a295-0fa034466667",
+   "runGroupId": "7af166ab-9d26-440c-a295-0fa034466667",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Sync",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "TR_Hourly_CustomerSync",
+    "id": "8222e819-f8f0-495e-b673-28a23ad52cc1",
+    "invokedByType": "ScheduleTrigger"
+   },
+   "lastUpdated": "2026-12-20T01:15:38.4380000Z",
+   "runStart": "2026-12-20T01:15:03.2000000Z",
+   "runEnd": "2026-12-20T01:15:38.4380000Z",
+   "durationInMs": 35238,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "0ed1bb2f-98db-4928-9f7d-18ece0f97302",
+   "runGroupId": "0ed1bb2f-98db-4928-9f7d-18ece0f97302",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Merge",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecMergeCustomers",
+    "id": "cd2de1d3-5546-4b76-a517-7f7ea57421f4",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Customer_Sync",
+    "pipelineRunId": "7af166ab-9d26-440c-a295-0fa034466667"
+   },
+   "lastUpdated": "2026-12-20T01:16:01.2500000Z",
+   "runStart": "2026-12-20T01:15:34.3980000Z",
+   "runEnd": "2026-12-20T01:16:01.2500000Z",
+   "durationInMs": 26852,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "ca322958-41a4-462c-a3ab-545415a11d30",
+   "runGroupId": "ca322958-41a4-462c-a3ab-545415a11d30",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Sync",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "TR_Hourly_CustomerSync",
+    "id": "e9bd5e77-28b9-42ab-8b9f-982eee3ffe8e",
+    "invokedByType": "ScheduleTrigger"
+   },
+   "lastUpdated": "2026-12-20T02:15:45.6770000Z",
+   "runStart": "2026-12-20T02:15:02.6800000Z",
+   "runEnd": "2026-12-20T02:15:45.6770000Z",
+   "durationInMs": 42997,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "91135320-26cf-4ca8-ae26-a1d87d271027",
+   "runGroupId": "91135320-26cf-4ca8-ae26-a1d87d271027",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Merge",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecMergeCustomers",
+    "id": "1cc877ce-7e31-4276-be6b-3ff6d6b90d90",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Customer_Sync",
+    "pipelineRunId": "ca322958-41a4-462c-a3ab-545415a11d30"
+   },
+   "lastUpdated": "2026-12-20T02:16:04.9470000Z",
+   "runStart": "2026-12-20T02:15:41.3400000Z",
+   "runEnd": "2026-12-20T02:16:04.9470000Z",
+   "durationInMs": 23607,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "4707134d-e487-4427-a3d4-a337bfa21ead",
+   "runGroupId": "4707134d-e487-4427-a3d4-a337bfa21ead",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Sync",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "TR_Hourly_CustomerSync",
+    "id": "48ae4e3c-0585-4cea-9d39-411cfbf0eadc",
+    "invokedByType": "ScheduleTrigger"
+   },
+   "lastUpdated": "2026-12-20T03:15:52.0460000Z",
+   "runStart": "2026-12-20T03:15:05.4710000Z",
+   "runEnd": "2026-12-20T03:15:52.0460000Z",
+   "durationInMs": 46575,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "04ce7761-275a-4ac2-9fc9-6bb5df84ed8d",
+   "runGroupId": "04ce7761-275a-4ac2-9fc9-6bb5df84ed8d",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Merge",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecMergeCustomers",
+    "id": "1fce92e4-23c5-4e74-a323-baeb19fba680",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Customer_Sync",
+    "pipelineRunId": "4707134d-e487-4427-a3d4-a337bfa21ead"
+   },
+   "lastUpdated": "2026-12-20T03:16:04.6340000Z",
+   "runStart": "2026-12-20T03:15:47.8380000Z",
+   "runEnd": "2026-12-20T03:16:04.6340000Z",
+   "durationInMs": 16796,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "2ca86ff9-b796-4126-ab82-d6ea8b3518ea",
+   "runGroupId": "2ca86ff9-b796-4126-ab82-d6ea8b3518ea",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Sync",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "TR_Hourly_CustomerSync",
+    "id": "ce8fe5a6-c162-401f-9590-b7529562cfe4",
+    "invokedByType": "ScheduleTrigger"
+   },
+   "lastUpdated": "2026-12-20T04:16:00.6380000Z",
+   "runStart": "2026-12-20T04:15:06.8710000Z",
+   "runEnd": "2026-12-20T04:16:00.6380000Z",
+   "durationInMs": 53767,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "09442713-053e-4482-96bf-897ca6d12839",
+   "runGroupId": "09442713-053e-4482-96bf-897ca6d12839",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Merge",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecMergeCustomers",
+    "id": "0a6e01c8-1e15-4862-953e-7aab63c9b72b",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Customer_Sync",
+    "pipelineRunId": "2ca86ff9-b796-4126-ab82-d6ea8b3518ea"
+   },
+   "lastUpdated": "2026-12-20T04:16:13.1630000Z",
+   "runStart": "2026-12-20T04:15:55.5600000Z",
+   "runEnd": "2026-12-20T04:16:13.1630000Z",
+   "durationInMs": 17603,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "47733575-7695-4110-ae39-b9e02f781883",
+   "runGroupId": "47733575-7695-4110-ae39-b9e02f781883",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Sync",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "TR_Hourly_CustomerSync",
+    "id": "f7723e56-cf6a-409e-bf73-2bd091f6ee49",
+    "invokedByType": "ScheduleTrigger"
+   },
+   "lastUpdated": "2026-12-20T05:15:56.8940000Z",
+   "runStart": "2026-12-20T05:15:06.0110000Z",
+   "runEnd": "2026-12-20T05:15:56.8940000Z",
+   "durationInMs": 50883,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "ab6bcbe7-6fbf-4c19-9b64-f1b5d02bbe5d",
+   "runGroupId": "ab6bcbe7-6fbf-4c19-9b64-f1b5d02bbe5d",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Merge",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecMergeCustomers",
+    "id": "1f4130b0-6b5d-451e-95b0-64b516bc6195",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Customer_Sync",
+    "pipelineRunId": "47733575-7695-4110-ae39-b9e02f781883"
+   },
+   "lastUpdated": "2026-12-20T05:16:18.3560000Z",
+   "runStart": "2026-12-20T05:15:51.1370000Z",
+   "runEnd": "2026-12-20T05:16:18.3560000Z",
+   "durationInMs": 27219,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "dff8e00a-85d8-4fb6-855a-8664fa1dc17c",
+   "runGroupId": "dff8e00a-85d8-4fb6-855a-8664fa1dc17c",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Sync",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "TR_Hourly_CustomerSync",
+    "id": "c6338a2a-8660-4491-a8a9-7617f4b58acb",
+    "invokedByType": "ScheduleTrigger"
+   },
+   "lastUpdated": "2026-12-20T06:15:42.9560000Z",
+   "runStart": "2026-12-20T06:15:06.9740000Z",
+   "runEnd": "2026-12-20T06:15:42.9560000Z",
+   "durationInMs": 35982,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "57a8c507-3ef5-41fb-a83e-692462bdc7ba",
+   "runGroupId": "57a8c507-3ef5-41fb-a83e-692462bdc7ba",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Merge",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecMergeCustomers",
+    "id": "722e7e68-fc73-41ec-8060-77710e75f00e",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Customer_Sync",
+    "pipelineRunId": "dff8e00a-85d8-4fb6-855a-8664fa1dc17c"
+   },
+   "lastUpdated": "2026-12-20T06:15:49.0130000Z",
+   "runStart": "2026-12-20T06:15:38.7110000Z",
+   "runEnd": "2026-12-20T06:15:49.0130000Z",
+   "durationInMs": 10302,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "291b4b88-0fc6-48f2-9fe9-60d3fd9de138",
+   "runGroupId": "291b4b88-0fc6-48f2-9fe9-60d3fd9de138",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Sync",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "TR_Hourly_CustomerSync",
+    "id": "bcb3cf35-eb6f-4bf8-b3d5-12af960ea5cf",
+    "invokedByType": "ScheduleTrigger"
+   },
+   "lastUpdated": "2026-12-20T07:15:44.3810000Z",
+   "runStart": "2026-12-20T07:15:05.5120000Z",
+   "runEnd": "2026-12-20T07:15:44.3810000Z",
+   "durationInMs": 38869,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "1957fc75-4c82-4cd4-b26e-0a32cb586a81",
+   "runGroupId": "1957fc75-4c82-4cd4-b26e-0a32cb586a81",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Merge",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecMergeCustomers",
+    "id": "b2286afd-e34d-4b68-b636-852c8b1cf9bc",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Customer_Sync",
+    "pipelineRunId": "291b4b88-0fc6-48f2-9fe9-60d3fd9de138"
+   },
+   "lastUpdated": "2026-12-20T07:16:39.0430000Z",
+   "runStart": "2026-12-20T07:15:39.5610000Z",
+   "runEnd": "2026-12-20T07:16:39.0430000Z",
+   "durationInMs": 59482,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "84c3ae01-7026-45e0-a2de-0562b75656bf",
+   "runGroupId": "84c3ae01-7026-45e0-a2de-0562b75656bf",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Sync",
+   "parameters": {
+    "Attempt": 2
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "RetryWholeSync",
+    "id": "05103eee-3255-4f59-bc15-dd1016343494",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Customer_Merge",
+    "pipelineRunId": "1957fc75-4c82-4cd4-b26e-0a32cb586a81"
+   },
+   "lastUpdated": "2026-12-20T07:16:37.2540000Z",
+   "runStart": "2026-12-20T07:16:00.1150000Z",
+   "runEnd": "2026-12-20T07:16:37.2540000Z",
+   "durationInMs": 37139,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "87ab4e86-f36f-4c53-8f33-ecd6658d0fcd",
+   "runGroupId": "87ab4e86-f36f-4c53-8f33-ecd6658d0fcd",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Merge",
+   "parameters": {
+    "Attempt": 2
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecMergeCustomers",
+    "id": "c7c474e5-2218-44ae-bd0e-0db988fa8335",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Customer_Sync",
+    "pipelineRunId": "84c3ae01-7026-45e0-a2de-0562b75656bf"
+   },
+   "lastUpdated": "2026-12-20T07:16:57.8360000Z",
+   "runStart": "2026-12-20T07:16:33.0640000Z",
+   "runEnd": "2026-12-20T07:16:57.8360000Z",
+   "durationInMs": 24772,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "15de82ad-0e32-4ede-81f4-c1813c5114c5",
+   "runGroupId": "15de82ad-0e32-4ede-81f4-c1813c5114c5",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Sync",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "TR_Hourly_CustomerSync",
+    "id": "1cb05481-9578-4d6d-8bc9-42fb1accee13",
+    "invokedByType": "ScheduleTrigger"
+   },
+   "lastUpdated": "2026-12-20T08:15:42.7630000Z",
+   "runStart": "2026-12-20T08:15:03.4540000Z",
+   "runEnd": "2026-12-20T08:15:42.7630000Z",
+   "durationInMs": 39309,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "f6734cca-af7f-4844-8ae4-185278382f06",
+   "runGroupId": "f6734cca-af7f-4844-8ae4-185278382f06",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Merge",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecMergeCustomers",
+    "id": "2156b848-5f7e-42c0-ac1d-ffc1398c4563",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Customer_Sync",
+    "pipelineRunId": "15de82ad-0e32-4ede-81f4-c1813c5114c5"
+   },
+   "lastUpdated": "2026-12-20T08:15:50.3600000Z",
+   "runStart": "2026-12-20T08:15:38.7980000Z",
+   "runEnd": "2026-12-20T08:15:50.3600000Z",
+   "durationInMs": 11562,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "a064b6cd-1166-4d9f-b17e-edc22e065c3f",
+   "runGroupId": "a064b6cd-1166-4d9f-b17e-edc22e065c3f",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Sync",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "TR_Hourly_CustomerSync",
+    "id": "1e940fd5-23ea-4a70-be46-618b04bd8b5d",
+    "invokedByType": "ScheduleTrigger"
+   },
+   "lastUpdated": "2026-12-20T09:15:45.7760000Z",
+   "runStart": "2026-12-20T09:15:05.2210000Z",
+   "runEnd": "2026-12-20T09:15:45.7760000Z",
+   "durationInMs": 40555,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "7f357e50-a32b-4b8e-9f1f-17ed13bfc01a",
+   "runGroupId": "7f357e50-a32b-4b8e-9f1f-17ed13bfc01a",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Merge",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecMergeCustomers",
+    "id": "35efe5d6-477f-488d-be4f-cfd538b9ac97",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Customer_Sync",
+    "pipelineRunId": "a064b6cd-1166-4d9f-b17e-edc22e065c3f"
+   },
+   "lastUpdated": "2026-12-20T09:16:00.1490000Z",
+   "runStart": "2026-12-20T09:15:41.3270000Z",
+   "runEnd": "2026-12-20T09:16:00.1490000Z",
+   "durationInMs": 18822,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "9481ebe0-d723-4f2e-a74d-1bd4813f3682",
+   "runGroupId": "9481ebe0-d723-4f2e-a74d-1bd4813f3682",
+   "isLatest": true,
+   "pipelineName": "PL_Master_NightlyLoad",
+   "parameters": {},
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "TR_Nightly_0200",
+    "id": "87a97422-24b2-4be7-85a1-b1b96de4cd58",
+    "invokedByType": "ScheduleTrigger"
+   },
+   "lastUpdated": "2026-12-20T10:13:31.6980000Z",
+   "runStart": "2026-12-20T10:00:08.6810000Z",
+   "runEnd": "2026-12-20T10:13:31.6980000Z",
+   "durationInMs": 803017,
+   "status": "Failed",
+   "message": "Operation on target ExecRefreshInventory failed: Missing value for required parameter 'WarehouseId' of pipeline 'PL_Refresh_Inventory'."
+  },
+  {
+   "runId": "9bb9fceb-a12e-4a25-abac-1f60dea26ef8",
+   "runGroupId": "9bb9fceb-a12e-4a25-abac-1f60dea26ef8",
+   "isLatest": true,
+   "pipelineName": "PL_Ingest_Ecom_Orders",
+   "parameters": {
+    "LoadDate": "2026-12-20"
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecIngestEcom",
+    "id": "f931c89c-d75f-4802-b194-e64a4c25f7e9",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Master_NightlyLoad",
+    "pipelineRunId": "9481ebe0-d723-4f2e-a74d-1bd4813f3682"
+   },
+   "lastUpdated": "2026-12-20T10:07:17.5600000Z",
+   "runStart": "2026-12-20T10:00:12.9650000Z",
+   "runEnd": "2026-12-20T10:07:17.5600000Z",
+   "durationInMs": 424595,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "2dca15a8-6bd3-4f6b-ad95-4da6248164ec",
+   "runGroupId": "2dca15a8-6bd3-4f6b-ad95-4da6248164ec",
+   "isLatest": true,
+   "pipelineName": "PL_Ingest_POS_Sales",
+   "parameters": {
+    "LoadDate": "2026-12-20",
+    "StoreGroup": "all"
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecIngestPOS",
+    "id": "9118a950-02cb-43ad-8c2f-10d00903d77d",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Master_NightlyLoad",
+    "pipelineRunId": "9481ebe0-d723-4f2e-a74d-1bd4813f3682"
+   },
+   "lastUpdated": "2026-12-20T10:03:20.4580000Z",
+   "runStart": "2026-12-20T10:00:13.3630000Z",
+   "runEnd": "2026-12-20T10:03:20.4580000Z",
+   "durationInMs": 187095,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "5af9bdc7-7fe4-47c3-9419-9df0737da29f",
+   "runGroupId": "5af9bdc7-7fe4-47c3-9419-9df0737da29f",
+   "isLatest": true,
+   "pipelineName": "PL_Build_Dimensions",
+   "parameters": {},
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecBuildDimensions",
+    "id": "a4b1d029-2d21-47a3-b23f-aaa1d4bdc214",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Master_NightlyLoad",
+    "pipelineRunId": "9481ebe0-d723-4f2e-a74d-1bd4813f3682"
+   },
+   "lastUpdated": "2026-12-20T10:13:29.2530000Z",
+   "runStart": "2026-12-20T10:07:20.9780000Z",
+   "runEnd": "2026-12-20T10:13:29.2530000Z",
+   "durationInMs": 368274,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "5b3de810-88a9-43e1-ba92-7b32c2d96861",
+   "runGroupId": "5b3de810-88a9-43e1-ba92-7b32c2d96861",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Sync",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "TR_Hourly_CustomerSync",
+    "id": "53fb5767-90e5-4924-a8de-c4e21a6ab9d0",
+    "invokedByType": "ScheduleTrigger"
+   },
+   "lastUpdated": "2026-12-20T10:15:52.5610000Z",
+   "runStart": "2026-12-20T10:15:05.9640000Z",
+   "runEnd": "2026-12-20T10:15:52.5610000Z",
+   "durationInMs": 46597,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "bf2bd0cf-edcf-435a-b994-ebe94dcd9850",
+   "runGroupId": "bf2bd0cf-edcf-435a-b994-ebe94dcd9850",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Merge",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecMergeCustomers",
+    "id": "87f4a509-3eb7-47c6-9cd5-65c6c41324be",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Customer_Sync",
+    "pipelineRunId": "5b3de810-88a9-43e1-ba92-7b32c2d96861"
+   },
+   "lastUpdated": "2026-12-20T10:16:09.9680000Z",
+   "runStart": "2026-12-20T10:15:47.5860000Z",
+   "runEnd": "2026-12-20T10:16:09.9680000Z",
+   "durationInMs": 22382,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "2bb6ee91-1a89-475d-b8c4-45b73a3eee95",
+   "runGroupId": "2bb6ee91-1a89-475d-b8c4-45b73a3eee95",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Sync",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "TR_Hourly_CustomerSync",
+    "id": "8a3b8174-172c-4170-a3cd-86585f9d22de",
+    "invokedByType": "ScheduleTrigger"
+   },
+   "lastUpdated": "2026-12-20T11:15:53.0690000Z",
+   "runStart": "2026-12-20T11:15:05.6830000Z",
+   "runEnd": "2026-12-20T11:15:53.0690000Z",
+   "durationInMs": 47386,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "4b8d21a8-1280-4eb2-ba8c-5befe7a46cae",
+   "runGroupId": "4b8d21a8-1280-4eb2-ba8c-5befe7a46cae",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Merge",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecMergeCustomers",
+    "id": "8d791c5e-498a-448d-8ef5-f194b64a3c1b",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Customer_Sync",
+    "pipelineRunId": "2bb6ee91-1a89-475d-b8c4-45b73a3eee95"
+   },
+   "lastUpdated": "2026-12-20T11:16:11.4000000Z",
+   "runStart": "2026-12-20T11:15:48.1900000Z",
+   "runEnd": "2026-12-20T11:16:11.4000000Z",
+   "durationInMs": 23210,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "cbb49d38-2499-4b9d-bc86-7a2d37e1085e",
+   "runGroupId": "cbb49d38-2499-4b9d-bc86-7a2d37e1085e",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Sync",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "TR_Hourly_CustomerSync",
+    "id": "3d7256c1-8f8f-4345-b609-7a63ea15e809",
+    "invokedByType": "ScheduleTrigger"
+   },
+   "lastUpdated": "2026-12-20T12:15:46.1960000Z",
+   "runStart": "2026-12-20T12:15:06.6000000Z",
+   "runEnd": "2026-12-20T12:15:46.1960000Z",
+   "durationInMs": 39596,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "f67211a9-ccaf-437c-9ade-4927e8f43305",
+   "runGroupId": "f67211a9-ccaf-437c-9ade-4927e8f43305",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Merge",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecMergeCustomers",
+    "id": "1a5c7009-d16a-456f-823f-50fdbd6e655e",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Customer_Sync",
+    "pipelineRunId": "cbb49d38-2499-4b9d-bc86-7a2d37e1085e"
+   },
+   "lastUpdated": "2026-12-20T12:16:07.7000000Z",
+   "runStart": "2026-12-20T12:15:41.7570000Z",
+   "runEnd": "2026-12-20T12:16:07.7000000Z",
+   "durationInMs": 25943,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "d9237890-465d-46ce-8aef-5e8af585547f",
+   "runGroupId": "d9237890-465d-46ce-8aef-5e8af585547f",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Sync",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "TR_Hourly_CustomerSync",
+    "id": "28644df2-5309-4f5f-9fe8-cb44c9ae90fd",
+    "invokedByType": "ScheduleTrigger"
+   },
+   "lastUpdated": "2026-12-20T13:15:44.6370000Z",
+   "runStart": "2026-12-20T13:15:02.6520000Z",
+   "runEnd": "2026-12-20T13:15:44.6370000Z",
+   "durationInMs": 41985,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "897de8f1-6e91-47ea-9738-b95fed66a7a4",
+   "runGroupId": "897de8f1-6e91-47ea-9738-b95fed66a7a4",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Merge",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecMergeCustomers",
+    "id": "7edf3800-271f-40bb-b779-dd72394db260",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Customer_Sync",
+    "pipelineRunId": "d9237890-465d-46ce-8aef-5e8af585547f"
+   },
+   "lastUpdated": "2026-12-20T13:16:38.4000000Z",
+   "runStart": "2026-12-20T13:15:40.3240000Z",
+   "runEnd": "2026-12-20T13:16:38.4000000Z",
+   "durationInMs": 58075,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "a973eb25-b50f-47a5-99a2-48a99ff7c477",
+   "runGroupId": "a973eb25-b50f-47a5-99a2-48a99ff7c477",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Sync",
+   "parameters": {
+    "Attempt": 2
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "RetryWholeSync",
+    "id": "07961f78-3bdd-42c5-8c35-f16ebef03653",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Customer_Merge",
+    "pipelineRunId": "897de8f1-6e91-47ea-9738-b95fed66a7a4"
+   },
+   "lastUpdated": "2026-12-20T13:16:35.7430000Z",
+   "runStart": "2026-12-20T13:16:00.0740000Z",
+   "runEnd": "2026-12-20T13:16:35.7430000Z",
+   "durationInMs": 35668,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "415f200f-28e5-4390-b93b-65606ae30211",
+   "runGroupId": "415f200f-28e5-4390-b93b-65606ae30211",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Merge",
+   "parameters": {
+    "Attempt": 2
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecMergeCustomers",
+    "id": "1b25a4f3-820f-4d14-a817-14cddfea046d",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Customer_Sync",
+    "pipelineRunId": "a973eb25-b50f-47a5-99a2-48a99ff7c477"
+   },
+   "lastUpdated": "2026-12-20T13:16:45.9060000Z",
+   "runStart": "2026-12-20T13:16:31.0080000Z",
+   "runEnd": "2026-12-20T13:16:45.9060000Z",
+   "durationInMs": 14898,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "d86b363f-3a5c-421d-af93-604aeda590ae",
+   "runGroupId": "d86b363f-3a5c-421d-af93-604aeda590ae",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Sync",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "TR_Hourly_CustomerSync",
+    "id": "eb4dc3de-316c-43dd-b0dc-874f53c79294",
+    "invokedByType": "ScheduleTrigger"
+   },
+   "lastUpdated": "2026-12-20T14:15:51.8580000Z",
+   "runStart": "2026-12-20T14:15:06.8080000Z",
+   "runEnd": "2026-12-20T14:15:51.8580000Z",
+   "durationInMs": 45050,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "ee1d4ebd-1bf3-4542-a0d1-e569154d9358",
+   "runGroupId": "ee1d4ebd-1bf3-4542-a0d1-e569154d9358",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Merge",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecMergeCustomers",
+    "id": "b8dc268c-22c2-4ac0-a9fd-cea6f9c1fc7d",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Customer_Sync",
+    "pipelineRunId": "d86b363f-3a5c-421d-af93-604aeda590ae"
+   },
+   "lastUpdated": "2026-12-20T14:16:00.0720000Z",
+   "runStart": "2026-12-20T14:15:47.1990000Z",
+   "runEnd": "2026-12-20T14:16:00.0720000Z",
+   "durationInMs": 12873,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "7adbfba2-3d26-4e50-8188-63372091421c",
+   "runGroupId": "7adbfba2-3d26-4e50-8188-63372091421c",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Sync",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "TR_Hourly_CustomerSync",
+    "id": "c1db563b-ae0b-456f-88f1-fbb8c1fde197",
+    "invokedByType": "ScheduleTrigger"
+   },
+   "lastUpdated": "2026-12-20T15:15:44.9760000Z",
+   "runStart": "2026-12-20T15:15:05.4640000Z",
+   "runEnd": "2026-12-20T15:15:44.9760000Z",
+   "durationInMs": 39512,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "40c7e993-69e7-4a11-868a-2fe06ffb40e7",
+   "runGroupId": "40c7e993-69e7-4a11-868a-2fe06ffb40e7",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Merge",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecMergeCustomers",
+    "id": "a8c43cbe-dc68-45f9-921b-d75b969666f9",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Customer_Sync",
+    "pipelineRunId": "7adbfba2-3d26-4e50-8188-63372091421c"
+   },
+   "lastUpdated": "2026-12-20T15:15:54.7090000Z",
+   "runStart": "2026-12-20T15:15:40.7760000Z",
+   "runEnd": "2026-12-20T15:15:54.7090000Z",
+   "durationInMs": 13933,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "9a20db87-67ba-491c-b373-54817b22743c",
+   "runGroupId": "9a20db87-67ba-491c-b373-54817b22743c",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Sync",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "TR_Hourly_CustomerSync",
+    "id": "91544680-b975-462c-9f56-04b96c3ef4bf",
+    "invokedByType": "ScheduleTrigger"
+   },
+   "lastUpdated": "2026-12-20T16:15:44.8720000Z",
+   "runStart": "2026-12-20T16:15:03.2100000Z",
+   "runEnd": "2026-12-20T16:15:44.8720000Z",
+   "durationInMs": 41662,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "a3daa8a0-b2e0-4adc-aa8e-e5d12de202cb",
+   "runGroupId": "a3daa8a0-b2e0-4adc-aa8e-e5d12de202cb",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Merge",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecMergeCustomers",
+    "id": "802adc50-347e-4964-9e90-d734a07b4557",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Customer_Sync",
+    "pipelineRunId": "9a20db87-67ba-491c-b373-54817b22743c"
+   },
+   "lastUpdated": "2026-12-20T16:16:05.7690000Z",
+   "runStart": "2026-12-20T16:15:40.3310000Z",
+   "runEnd": "2026-12-20T16:16:05.7690000Z",
+   "durationInMs": 25438,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "1b5f8c39-0b6c-4d33-992a-855576276327",
+   "runGroupId": "1b5f8c39-0b6c-4d33-992a-855576276327",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Sync",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "TR_Hourly_CustomerSync",
+    "id": "e639f5c6-de47-4c1c-97c5-5b07e987149c",
+    "invokedByType": "ScheduleTrigger"
+   },
+   "lastUpdated": "2026-12-20T17:15:47.6940000Z",
+   "runStart": "2026-12-20T17:15:04.9960000Z",
+   "runEnd": "2026-12-20T17:15:47.6940000Z",
+   "durationInMs": 42698,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "4e57d461-e357-4222-990d-e38fc82229a6",
+   "runGroupId": "4e57d461-e357-4222-990d-e38fc82229a6",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Merge",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecMergeCustomers",
+    "id": "e09319bd-5f51-4550-8ee0-f061e7126b96",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Customer_Sync",
+    "pipelineRunId": "1b5f8c39-0b6c-4d33-992a-855576276327"
+   },
+   "lastUpdated": "2026-12-20T17:16:05.6460000Z",
+   "runStart": "2026-12-20T17:15:42.7610000Z",
+   "runEnd": "2026-12-20T17:16:05.6460000Z",
+   "durationInMs": 22885,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "ed074f68-6c01-49b2-8fb5-37bd0c117d4a",
+   "runGroupId": "ed074f68-6c01-49b2-8fb5-37bd0c117d4a",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Sync",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "TR_Hourly_CustomerSync",
+    "id": "0999cab1-78ed-4caa-b0b4-ce1293dfb14d",
+    "invokedByType": "ScheduleTrigger"
+   },
+   "lastUpdated": "2026-12-20T18:15:51.2670000Z",
+   "runStart": "2026-12-20T18:15:05.5700000Z",
+   "runEnd": "2026-12-20T18:15:51.2670000Z",
+   "durationInMs": 45697,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "852c0c0d-245b-4ec5-a1ea-202dec054366",
+   "runGroupId": "852c0c0d-245b-4ec5-a1ea-202dec054366",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Merge",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecMergeCustomers",
+    "id": "6bfef34d-41b1-4fe4-b0f4-522c0cda422e",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Customer_Sync",
+    "pipelineRunId": "ed074f68-6c01-49b2-8fb5-37bd0c117d4a"
+   },
+   "lastUpdated": "2026-12-20T18:16:00.9020000Z",
+   "runStart": "2026-12-20T18:15:46.3050000Z",
+   "runEnd": "2026-12-20T18:16:00.9020000Z",
+   "durationInMs": 14597,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "a29572da-010e-448d-b5c3-2321acc4aa8b",
+   "runGroupId": "a29572da-010e-448d-b5c3-2321acc4aa8b",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Sync",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "TR_Hourly_CustomerSync",
+    "id": "e300f7d2-de2b-453d-8e72-007507a62472",
+    "invokedByType": "ScheduleTrigger"
+   },
+   "lastUpdated": "2026-12-20T19:15:48.5230000Z",
+   "runStart": "2026-12-20T19:15:04.5170000Z",
+   "runEnd": "2026-12-20T19:15:48.5230000Z",
+   "durationInMs": 44006,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "7d134206-2e5c-4cba-a7de-5a0e37c75062",
+   "runGroupId": "7d134206-2e5c-4cba-a7de-5a0e37c75062",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Merge",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecMergeCustomers",
+    "id": "71e6c7ee-4676-4a84-8dbb-0e93ea42c139",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Customer_Sync",
+    "pipelineRunId": "a29572da-010e-448d-b5c3-2321acc4aa8b"
+   },
+   "lastUpdated": "2026-12-20T19:16:46.3880000Z",
+   "runStart": "2026-12-20T19:15:42.9160000Z",
+   "runEnd": "2026-12-20T19:16:46.3880000Z",
+   "durationInMs": 63471,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "d9ac1c10-c16e-4983-b9b3-3ad9138e13bc",
+   "runGroupId": "d9ac1c10-c16e-4983-b9b3-3ad9138e13bc",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Sync",
+   "parameters": {
+    "Attempt": 2
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "RetryWholeSync",
+    "id": "9a945b1c-8505-4a4e-9b88-593301e53c0e",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Customer_Merge",
+    "pipelineRunId": "7d134206-2e5c-4cba-a7de-5a0e37c75062"
+   },
+   "lastUpdated": "2026-12-20T19:16:45.0210000Z",
+   "runStart": "2026-12-20T19:16:05.0700000Z",
+   "runEnd": "2026-12-20T19:16:45.0210000Z",
+   "durationInMs": 39950,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "7672e030-96d0-4b03-a9e6-0d4f127be784",
+   "runGroupId": "7672e030-96d0-4b03-a9e6-0d4f127be784",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Merge",
+   "parameters": {
+    "Attempt": 2
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecMergeCustomers",
+    "id": "ed8f9139-51ae-4281-aad0-459fef5eca9f",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Customer_Sync",
+    "pipelineRunId": "d9ac1c10-c16e-4983-b9b3-3ad9138e13bc"
+   },
+   "lastUpdated": "2026-12-20T19:16:52.1630000Z",
+   "runStart": "2026-12-20T19:16:40.7900000Z",
+   "runEnd": "2026-12-20T19:16:52.1630000Z",
+   "durationInMs": 11373,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "84305bfe-827d-4d09-8895-42729fbdc534",
+   "runGroupId": "84305bfe-827d-4d09-8895-42729fbdc534",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Sync",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "TR_Hourly_CustomerSync",
+    "id": "db7c7a36-2f7a-4dfb-a8e8-d76db853be47",
+    "invokedByType": "ScheduleTrigger"
+   },
+   "lastUpdated": "2026-12-20T20:15:50.6730000Z",
+   "runStart": "2026-12-20T20:15:04.6040000Z",
+   "runEnd": "2026-12-20T20:15:50.6730000Z",
+   "durationInMs": 46069,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "b65b55e2-5c1e-459f-a7b7-93201db72fdf",
+   "runGroupId": "b65b55e2-5c1e-459f-a7b7-93201db72fdf",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Merge",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecMergeCustomers",
+    "id": "61d0ea75-2897-46da-8e3e-0251849ff29b",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Customer_Sync",
+    "pipelineRunId": "84305bfe-827d-4d09-8895-42729fbdc534"
+   },
+   "lastUpdated": "2026-12-20T20:16:10.9340000Z",
+   "runStart": "2026-12-20T20:15:44.9760000Z",
+   "runEnd": "2026-12-20T20:16:10.9340000Z",
+   "durationInMs": 25958,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "a17b7b32-abf3-48d4-a9b7-a6501d9fec98",
+   "runGroupId": "a17b7b32-abf3-48d4-a9b7-a6501d9fec98",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Sync",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "TR_Hourly_CustomerSync",
+    "id": "e42217a5-f1cd-4c0f-9455-ec52c6bc85f1",
+    "invokedByType": "ScheduleTrigger"
+   },
+   "lastUpdated": "2026-12-20T21:15:53.4140000Z",
+   "runStart": "2026-12-20T21:15:05.0640000Z",
+   "runEnd": "2026-12-20T21:15:53.4140000Z",
+   "durationInMs": 48350,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "a731d944-5a7b-4f62-b1b4-a931fd0a5f28",
+   "runGroupId": "a731d944-5a7b-4f62-b1b4-a931fd0a5f28",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Merge",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecMergeCustomers",
+    "id": "a07c8b0d-b378-4891-be98-7c271a1094cc",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Customer_Sync",
+    "pipelineRunId": "a17b7b32-abf3-48d4-a9b7-a6501d9fec98"
+   },
+   "lastUpdated": "2026-12-20T21:16:04.8860000Z",
+   "runStart": "2026-12-20T21:15:48.9230000Z",
+   "runEnd": "2026-12-20T21:16:04.8860000Z",
+   "durationInMs": 15963,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "08da5b73-7e59-444a-8c0b-dfb25d104778",
+   "runGroupId": "08da5b73-7e59-444a-8c0b-dfb25d104778",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Sync",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "TR_Hourly_CustomerSync",
+    "id": "a04c373b-b107-4afc-ad06-981c35f2dbf6",
+    "invokedByType": "ScheduleTrigger"
+   },
+   "lastUpdated": "2026-12-20T22:15:39.0600000Z",
+   "runStart": "2026-12-20T22:15:04.4360000Z",
+   "runEnd": "2026-12-20T22:15:39.0600000Z",
+   "durationInMs": 34624,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "1a95a662-3a15-4763-b703-8acd72c20618",
+   "runGroupId": "1a95a662-3a15-4763-b703-8acd72c20618",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Merge",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecMergeCustomers",
+    "id": "84de4d20-5f3a-4145-8a50-6648909894b8",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Customer_Sync",
+    "pipelineRunId": "08da5b73-7e59-444a-8c0b-dfb25d104778"
+   },
+   "lastUpdated": "2026-12-20T22:15:52.4550000Z",
+   "runStart": "2026-12-20T22:15:34.5350000Z",
+   "runEnd": "2026-12-20T22:15:52.4550000Z",
+   "durationInMs": 17920,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "b08389e9-6c72-4589-9f24-180432efb720",
+   "runGroupId": "b08389e9-6c72-4589-9f24-180432efb720",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Sync",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "TR_Hourly_CustomerSync",
+    "id": "3d33cac3-a1fa-4d59-bc25-06f68cf15cc1",
+    "invokedByType": "ScheduleTrigger"
+   },
+   "lastUpdated": "2026-12-20T23:15:56.9180000Z",
+   "runStart": "2026-12-20T23:15:04.1380000Z",
+   "runEnd": "2026-12-20T23:15:56.9180000Z",
+   "durationInMs": 52780,
+   "status": "Succeeded",
+   "message": ""
+  },
+  {
+   "runId": "47a79e7d-f8c3-47e6-8578-93b43f86c86b",
+   "runGroupId": "47a79e7d-f8c3-47e6-8578-93b43f86c86b",
+   "isLatest": true,
+   "pipelineName": "PL_Customer_Merge",
+   "parameters": {
+    "Attempt": 1
+   },
+   "runDimensions": {},
+   "invokedBy": {
+    "name": "ExecMergeCustomers",
+    "id": "8179cc23-df8e-4ceb-aae6-b8d283f4b567",
+    "invokedByType": "PipelineActivity",
+    "pipelineName": "PL_Customer_Sync",
+    "pipelineRunId": "b08389e9-6c72-4589-9f24-180432efb720"
+   },
+   "lastUpdated": "2026-12-20T23:16:02.3980000Z",
+   "runStart": "2026-12-20T23:15:51.8320000Z",
+   "runEnd": "2026-12-20T23:16:02.3980000Z",
+   "durationInMs": 10566,
+   "status": "Succeeded",
+   "message": ""
+  }
+ ],
+ "continuationToken": null
+}

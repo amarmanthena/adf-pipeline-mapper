@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security audit: invented Larkspur Retail factory</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1b2533;background:#f5f7fa}
+header{padding:16px 24px;background:#1b2533;color:#fff}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;color:#c6d0dd}
+header a{color:#9cc3ff}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.stat{background:#2b3a4f;border-radius:6px;padding:4px 10px;font-size:13px}
+.stat b{font-size:15px}
+.stat.err{background:#8e1f1f}
+.stat.warn{background:#7a5200}
+nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;background:#fff;border-bottom:1px solid #d8dee8;position:sticky;top:0;z-index:3}
+nav button,nav select{border:1px solid #c9d3e0;background:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;font:13px system-ui,sans-serif;color:#1b2533}
+nav button.on{background:#1b2533;color:#fff;border-color:#1b2533}
+nav .sep{flex:1}
+main{display:flex;min-height:calc(100vh - 160px)}
+#map{flex:1;overflow:auto;padding:12px;background:#fff;border-right:1px solid #d8dee8}
+#map svg{display:block;height:auto}
+#panel{width:460px;max-width:100%;overflow:auto;padding:16px 20px;max-height:calc(100vh - 50px);position:sticky;top:46px}
+#panel h2{margin:0 0 4px;font-size:18px;overflow-wrap:anywhere}
+#panel h3{margin:18px 0 6px;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:12.5px;margin:6px 0;background:#fff}
+th,td{border:1px solid #d8dee8;padding:4px 6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:#eef3fb}
+code{font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#eef1f5;padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
+pre.code{font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#1b2533;color:#e6edf3;padding:10px;border-radius:6px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.bad{color:#c62828}
+.muted{color:#5b6b82}
+.ok{color:#2e7d32}
+.hint{font-size:12.5px;color:#5b6b82}
+.legend{font-size:12.5px;margin:4px 0}
+.key{display:inline-flex;align-items:center;gap:4px;margin-right:10px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.cond{display:inline-block;border-radius:4px;padding:0 6px;font-size:11.5px;color:#fff;margin-right:4px}
+.c-succeeded{background:#2e7d32}.c-failed{background:#c62828}.c-completed{background:#1565c0}.c-skipped{background:#757575}
+ul.issues{list-style:none;padding:0;margin:8px 0}
+ul.issues li{padding:6px 8px;border-radius:6px;margin-bottom:6px;background:#fff;border-left:4px solid #8aa0bd;font-size:13px}
+ul.issues li.error{border-color:#c62828;background:#fff4f4}
+ul.issues li.warning{border-color:#d98200;background:#fff8ec}
+.sev{font-size:11px;text-transform:uppercase;font-weight:700;color:#5b6b82;margin-right:4px}
+li.error .sev{color:#c62828}
+li.warning .sev{color:#a86500}
+.tree{padding-left:18px}.tree ul{padding-left:18px}
+button.back,button.open{border:1px solid #c9d3e0;background:#fff;border-radius:6px;padding:3px 10px;cursor:pointer}
+button.back{margin-bottom:10px}
+[data-detail]{cursor:pointer}
+[data-detail]:focus{outline:none}
+.card:hover>rect.body,.card:focus>rect.body{stroke-width:2.4}
+.edge:hover path.line,.edge:focus path.line{stroke-width:3}
+svg.focus .card,svg.focus .edge{opacity:.25}
+svg.focus .on{opacity:1}
+.card.selected>rect.body{stroke:#f0a000;stroke-width:3}
+@media (max-width:900px){main{flex-direction:column}#panel{width:auto;max-height:none;position:static}}
+
+.wrap{max-width:1500px;margin:0 auto;padding:14px 18px}
+
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.filters button{border:1px solid #c9d3e0;background:#fff;border-radius:6px;padding:4px 12px;cursor:pointer;font:13px system-ui,sans-serif}
+.filters button.on{background:#1b2533;color:#fff;border-color:#1b2533}
+.cols{display:grid;grid-template-columns:1fr 420px;gap:14px;align-items:start}
+.box{background:#fff;border:1px solid #d8dee8;border-radius:8px;padding:12px}
+.finding{border:1px solid #d8dee8;border-left-width:5px;border-radius:6px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.finding.high{border-left-color:#c62828}.finding.medium{border-left-color:#d98200}.finding.low{border-left-color:#8aa0bd}
+.finding h3{margin:0 0 4px;font-size:14.5px}
+.finding .meta{font-size:12px;color:#5b6b82;margin-bottom:6px}
+.finding .fix{font-size:13px;background:#f1f8f1;border-radius:5px;padding:6px 8px;margin-top:6px}
+.pill{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;border-radius:4px;padding:0 6px;color:#fff;margin-right:6px}
+.pill.high{background:#c62828}.pill.medium{background:#d98200}.pill.low{background:#607d8b}
+.ok{color:#2e7d32}
+@media (max-width:1000px){.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>Security audit: invented Larkspur Retail factory</h1><p>Generated by <a href="https://github.com/amarmanthena/adf-pipeline-mapper">adf-security-audit</a> 0.2.0 from git input. No secret value appears on this page. · <a href="../pipeline-map.html">Pipeline map</a></p><div class="stats"><span class="stat err"><b>4</b> high</span><span class="stat warn"><b>4</b> medium</span><span class="stat "><b>3</b> low</span><span class="stat "><b>9</b> linked services</span><span class="stat "><b>11</b> pipelines</span></div></header>
+<div class="wrap"><div class="cols"><div id="list"><div class="filters" role="group" aria-label="Filter by severity"><button type="button" data-sev="all">All</button><button type="button" data-sev="high">High</button><button type="button" data-sev="medium">Medium</button><button type="button" data-sev="low">Low</button><span id="showing" class="muted" style="align-self:center"></span></div><div class="finding high" data-sev="high" data-ls="LS_Legacy_PromoDb"><h3><span class="pill high">high</span>Secret typed into LS_Legacy_PromoDb</h3><div class="meta"><code>inline-secret</code> · LS_Legacy_PromoDb · linkedService/LS_Legacy_PromoDb.json</div><div>LS_Legacy_PromoDb (SqlServer) holds a secret in connectionString, typed into the linked service. Anyone who can read the factory&#x27;s git repo or export can read it, and it has to be changed in every copy of the factory when it rotates.</div><div class="fix"><b>Fix:</b> Store the secret in Key Vault and reference it from the linked service (an AzureKeyVaultSecret reference), or use managed identity where the store supports it.</div></div><div class="finding high" data-sev="high" data-ls="LS_OnPrem_WMS"><h3><span class="pill high">high</span>Secret typed into LS_OnPrem_WMS</h3><div class="meta"><code>inline-secret</code> · LS_OnPrem_WMS · linkedService/LS_OnPrem_WMS.json</div><div>LS_OnPrem_WMS (SqlServer) holds a secret in password, typed into the linked service. Anyone who can read the factory&#x27;s git repo or export can read it, and it has to be changed in every copy of the factory when it rotates.</div><div class="fix"><b>Fix:</b> Store the secret in Key Vault and reference it from the linked service (an AzureKeyVaultSecret reference), or use managed identity where the store supports it.</div></div><div class="finding high" data-sev="high" data-ls="LS_Rest_Shopfront"><h3><span class="pill high">high</span>Secret typed into LS_Rest_Shopfront</h3><div class="meta"><code>inline-secret</code> · LS_Rest_Shopfront · linkedService/LS_Rest_Shopfront.json</div><div>LS_Rest_Shopfront (RestService) holds a secret in authHeaders.x-api-key, typed into the linked service. Anyone who can read the factory&#x27;s git repo or export can read it, and it has to be changed in every copy of the factory when it rotates.</div><div class="fix"><b>Fix:</b> Store the secret in Key Vault and reference it from the linked service (an AzureKeyVaultSecret reference), or use managed identity where the store supports it.</div></div><div class="finding high" data-sev="high" data-ls="LS_Sftp_Finance"><h3><span class="pill high">high</span>LS_Sftp_Finance skips the SFTP host key check</h3><div class="meta"><code>sftp-host-key-skipped</code> · LS_Sftp_Finance · linkedService/LS_Sftp_Finance.json</div><div>LS_Sftp_Finance connects to sftp.finance-partner.example without checking its host key, so a machine in the middle could pose as the server and receive what the factory sends.</div><div class="fix"><b>Fix:</b> Set skipHostKeyValidation to false and put the server&#x27;s host key fingerprint in hostKeyFingerprint.</div></div><div class="finding medium" data-sev="medium" data-ls="LS_Web_StatusApi"><h3><span class="pill medium">medium</span>LS_Web_StatusApi calls its API with no sign-in</h3><div class="meta"><code>anonymous-endpoint</code> · LS_Web_StatusApi · linkedService/LS_Web_StatusApi.json</div><div>LS_Web_StatusApi (HttpServer) uses anonymous authentication, so the API it calls answers anyone who can reach it. Nothing in the factory uses it, so removing it is the simplest fix.</div><div class="fix"><b>Fix:</b> Use managed identity (or a service principal) if the API is behind Microsoft Entra ID, or put the API behind authentication and keep the credential in Key Vault.</div></div><div class="finding medium" data-sev="medium" data-ls=""><h3><span class="pill medium">medium</span>Azure stores are reached over public endpoints</h3><div class="meta"><code>public-endpoints</code> · factory/adf-larkspur-retail.json</div><div>The factory has no managed virtual network, so LS_Adls_Lake, LS_AzureSql_DW, LS_KeyVault are reached from shared Azure integration runtimes over public endpoints. Each store has to accept traffic from Azure&#x27;s public ranges.</div><div class="fix"><b>Fix:</b> Turn on a managed virtual network for the Azure integration runtime, add managed private endpoints for these stores, and then disable public network access on the stores.</div></div><div class="finding medium" data-sev="medium" data-ls=""><h3><span class="pill medium">medium</span>NotifyFailure calls a URL with no authentication</h3><div class="meta"><code>web-call-no-auth</code> · PL_Master_NightlyLoad · NotifyFailure · pipeline/PL_Master_NightlyLoad.json</div><div>NotifyFailure in PL_Master_NightlyLoad sends a POST to the address in global parameter AlertWebhookUrl with no authentication, so the endpoint has to accept calls from anyone who can reach it. The factory has a managed identity it could use.</div><div class="fix"><b>Fix:</b> Set the activity&#x27;s authentication to the factory&#x27;s managed identity (System Assigned Managed Identity) and have the endpoint check the token.</div></div><div class="finding medium" data-sev="medium" data-ls=""><h3><span class="pill medium">medium</span>CheckSnapshotStatus calls a URL with no authentication</h3><div class="meta"><code>web-call-no-auth</code> · PL_Refresh_Inventory · WaitForWmsSnapshot/CheckSnapshotStatus · pipeline/PL_Refresh_Inventory.json</div><div>CheckSnapshotStatus in PL_Refresh_Inventory sends a GET to https://wms-status.larkspur-retail.example/snapshots/… (built by an expression) with no authentication, so the endpoint has to accept calls from anyone who can reach it. The factory has a managed identity it could use.</div><div class="fix"><b>Fix:</b> Set the activity&#x27;s authentication to the factory&#x27;s managed identity (System Assigned Managed Identity) and have the endpoint check the token.</div></div><div class="finding low" data-sev="low" data-ls=""><h3><span class="pill low">low</span>Global parameter AlertWebhookUrl looks like a secret</h3><div class="meta"><code>secret-like-parameter</code> · factory/adf-larkspur-retail.json</div><div>Global parameter AlertWebhookUrl holds a plain value that, going by its name, works like a credential (a webhook address usually carries its own token). Global parameters show in the factory&#x27;s JSON and in the input of every activity that uses them, here PL_Master_NightlyLoad.</div><div class="fix"><b>Fix:</b> Keep the value in Key Vault and read it at run time with a Web activity that has secure output on, or pass it as a secure string parameter.</div></div><div class="finding low" data-sev="low" data-ls="LS_Legacy_PromoDb"><h3><span class="pill low">low</span>LS_Legacy_PromoDb does not ask for an encrypted connection</h3><div class="meta"><code>sql-encrypt-unset</code> · LS_Legacy_PromoDb · linkedService/LS_Legacy_PromoDb.json</div><div>LS_Legacy_PromoDb reaches SQL Server without Encrypt=True in its connection string, so whether the link is encrypted depends on the driver and the server&#x27;s settings.</div><div class="fix"><b>Fix:</b> Add Encrypt=True to the connection string.</div></div><div class="finding low" data-sev="low" data-ls="LS_OnPrem_WMS"><h3><span class="pill low">low</span>LS_OnPrem_WMS does not ask for an encrypted connection</h3><div class="meta"><code>sql-encrypt-unset</code> · LS_OnPrem_WMS · linkedService/LS_OnPrem_WMS.json</div><div>LS_OnPrem_WMS reaches SQL Server without Encrypt=True in its connection string, so whether the link is encrypted depends on the driver and the server&#x27;s settings.</div><div class="fix"><b>Fix:</b> Add Encrypt=True to the connection string.</div></div></div><aside class="box"><h2 style="font-size:16px;margin:0 0 6px">Linked services</h2><table><tr><th>Name</th><th>Type</th><th>Sign-in</th><th>Secrets</th><th>Findings</th></tr><tr><td>LS_Adls_Lake</td><td>AzureBlobFS</td><td>managed_identity</td><td>none</td><td><span class="ok">0</span></td></tr><tr><td>LS_AzureSql_DW</td><td>AzureSqlDatabase</td><td>managed_identity</td><td>none</td><td><span class="ok">0</span></td></tr><tr><td>LS_KeyVault</td><td>AzureKeyVault</td><td>managed_identity</td><td>none</td><td><span class="ok">0</span></td></tr><tr><td>LS_Legacy_PromoDb</td><td>SqlServer</td><td>sql_login</td><td>inline</td><td><a href="#" data-pick-ls="LS_Legacy_PromoDb">2</a></td></tr><tr><td>LS_OnPrem_WMS</td><td>SqlServer</td><td>sql_login</td><td>inline</td><td><a href="#" data-pick-ls="LS_OnPrem_WMS">2</a></td></tr><tr><td>LS_Rest_Shopfront</td><td>RestService</td><td>Anonymous</td><td>inline</td><td><a href="#" data-pick-ls="LS_Rest_Shopfront">1</a></td></tr><tr><td>LS_Sftp_Finance</td><td>Sftp</td><td>Basic</td><td>key vault</td><td><a href="#" data-pick-ls="LS_Sftp_Finance">1</a></td></tr><tr><td>LS_Sftp_Stores</td><td>Sftp</td><td>Basic</td><td>key vault</td><td><span class="ok">0</span></td></tr><tr><td>LS_Web_StatusApi</td><td>HttpServer</td><td>Anonymous</td><td>none</td><td><a href="#" data-pick-ls="LS_Web_StatusApi">1</a></td></tr></table><h2 style="font-size:16px;margin:14px 0 6px">Factory</h2><p style="font-size:13px">Managed identity: <b>SystemAssigned</b><br>Network: <b>no managed virtual network</b>, 0 managed private endpoints</p><p class="hint">Secrets column: where each linked service keeps its secrets. <i>inline</i> means typed into the JSON, <i>key vault</i> means a Key Vault reference, <i>arm parameter</i> means supplied at deployment.</p></aside></div></div>
+<script>
+(function(){
+  var buttons=document.querySelectorAll('.filters button'), items=document.querySelectorAll('.finding');
+  function pick(sev,ls){buttons.forEach(function(b){b.classList.toggle('on',b.getAttribute('data-sev')===sev&&!ls);});
+    items.forEach(function(f){f.hidden=(sev!=='all'&&f.getAttribute('data-sev')!==sev)||(ls&&f.getAttribute('data-ls')!==ls);});
+    var n=document.getElementById('showing');n.textContent=ls?'Findings for '+ls:'';}
+  buttons.forEach(function(b){b.addEventListener('click',function(){pick(b.getAttribute('data-sev'),null);});});
+  document.querySelectorAll('[data-pick-ls]').forEach(function(a){a.addEventListener('click',function(ev){ev.preventDefault();
+    pick('all',a.getAttribute('data-pick-ls'));document.getElementById('list').scrollIntoView({block:'start'});});});
+  pick('all',null);
+})();
+</script>
+</body>
+</html>

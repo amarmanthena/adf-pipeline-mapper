@@ -2,15 +2,26 @@
 
 Point it at an Azure Data Factory or Synapse git repo, or an ARM template export, and get one map of every pipeline: its activity graph, what starts it, how parameters flow down Execute Pipeline chains, and which tables and files each activity reads and writes.
 It flags broken wiring (a required parameter nobody passes, a misspelt trigger parameter, a dependency on an activity that is gone) before it fails in a run, and it needs no Azure login.
+Add your run history and three more skills show where each run's time goes, what the factory costs a month and what to cut, and which linked services leak secrets or skip managed identity.
 Moving a factory to Microsoft Fabric starts with knowing what is in it; a Fabric migration planner built on this map is the headline of the next release.
 
 [![ci](https://github.com/amarmanthena/adf-pipeline-mapper/actions/workflows/ci.yml/badge.svg)](https://github.com/amarmanthena/adf-pipeline-mapper/actions/workflows/ci.yml)
 [![live demo](https://img.shields.io/badge/pipeline%20map-live%20demo-2e7d32)](https://amarmanthena.github.io/adf-pipeline-mapper/)
+[![run traces](https://img.shields.io/badge/run%20traces-live%20demo-2e7d32)](https://amarmanthena.github.io/adf-pipeline-mapper/runs/)
+[![cost estimate](https://img.shields.io/badge/cost%20estimate-live%20demo-2e7d32)](https://amarmanthena.github.io/adf-pipeline-mapper/cost/)
+[![security audit](https://img.shields.io/badge/security%20audit-live%20demo-2e7d32)](https://amarmanthena.github.io/adf-pipeline-mapper/security/)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A Claude Agent Skill and a standard-library Python script. Claude runs the script and answers questions from its
-output: what a pipeline runs, what a child pipeline receives and where each value ends up, which pipelines write a
-table, and what will break.
+Four Claude Agent Skills, each a standard-library Python script. Claude runs the script and answers questions from
+its output: what a pipeline runs, what a child pipeline receives and where each value ends up, which pipelines write
+a table, what will break, why last night's run was slow, and what to change to cut the bill.
+
+| Skill | What it does | See it |
+|---|---|---|
+| [`adf-pipeline-mapper`](skills/adf-pipeline-mapper/SKILL.md) | maps pipelines, activities, triggers, parameter flow and lineage, and flags broken wiring | [live map](https://amarmanthena.github.io/adf-pipeline-mapper/) |
+| [`adf-run-trace`](skills/adf-run-trace/SKILL.md) | turns exported pipeline and activity runs into a waterfall per run, with child pipelines nested, the critical path, queue time, copy throughput and data flow cluster start-up | [run traces](https://amarmanthena.github.io/adf-pipeline-mapper/runs/) |
+| [`adf-cost-estimator`](skills/adf-cost-estimator/SKILL.md) | meters every activity run, projects a month from the trigger schedules, and prices what is oversized: DIU, data flow clusters, tiny copies in loops, whole-pipeline retries | [cost estimate](https://amarmanthena.github.io/adf-pipeline-mapper/cost/) |
+| [`adf-security-audit`](skills/adf-security-audit/SKILL.md) | finds secrets typed into linked services, public endpoints, missing managed identity, switched-off certificate and host key checks, and unauthenticated web calls, with SARIF for GitHub code scanning | [security audit](https://amarmanthena.github.io/adf-pipeline-mapper/security/) |
 
 ```mermaid
 flowchart LR
@@ -97,19 +108,74 @@ python skills/adf-pipeline-mapper/scripts/adf_map.py path/to/factory-repo --form
 python skills/adf-pipeline-mapper/scripts/adf_map.py path/to/factory-repo --strict   # exit 1 on errors, for CI
 ```
 
-To use it as a Claude skill, copy `skills/adf-pipeline-mapper` into your skills folder (for Claude Code,
-`.claude/skills/`), then ask Claude about your factory. [`SKILL.md`](skills/adf-pipeline-mapper/SKILL.md) tells
+To use them as Claude skills, copy the folders under `skills/` into your skills folder (for Claude Code,
+`.claude/skills/`), keeping `adf-pipeline-mapper` beside the others, since they read its map, then ask Claude about
+your factory. [`SKILL.md`](skills/adf-pipeline-mapper/SKILL.md) tells
 Claude how to run it and read the result, and [`output-schema.md`](skills/adf-pipeline-mapper/reference/output-schema.md)
 documents every field of the map.
 
+## Trace the runs
+
+`examples/runs` is an invented week of run history for the sample factory, in the shape the Azure CLI returns it:
+91 pipeline runs and 574 activity runs, built by [`make_sample_runs.py`](examples/runs/make_sample_runs.py). Feed it
+to the tracer with the map:
+
+```bash
+python skills/adf-run-trace/scripts/run_trace.py examples/runs --factory examples/factory --out trace/
+```
+
+[![Waterfall of one nightly run: three ingest pipelines start together, the inventory refresh polls for 13 minutes and then copies slowly through the self-hosted runtime, which decides when the whole run ends](examples/output/runs/run-trace.svg)](https://amarmanthena.github.io/adf-pipeline-mapper/runs/)
+
+Each child pipeline run sits under the Execute Pipeline activity that started it, and each ForEach and Until holds
+its iterations. The outlined bars are the critical path, the only steps that decide when the run ends; the light
+part of a bar is time waiting for an integration runtime or a Spark cluster. What it finds in the sample week:
+
+| Finding | What the tracer says |
+|---|---|
+| A failure the map predicted | ExecRefreshInventory has failed every night since Dec 18 with a missing WarehouseId, the same cause the map reports, so sales facts were not built |
+| An alert that can't fire | NotifyFailure waits for all three of its dependencies to fail, because ADF joins dependencies with AND, so one failure never reaches it |
+| A pipeline that never runs | the finance export has no runs, though its trigger should have started it 7 times; the map says the trigger misspells WindowStart |
+| A failure the run list hides | MergeCustomers hit a deadlock 3 times, but every pipeline run still shows Succeeded |
+| Where the time goes | the slowest step of the nightly load is the inventory copy through the self-hosted runtime, reading at under 0.5 MB/s after 12 polls of a snapshot API |
+| Cluster start-up | the customer dimension data flow spends 74% of its time starting its cluster |
+
+## Estimate the cost
+
+```bash
+python skills/adf-cost-estimator/scripts/cost_estimate.py examples/runs --factory examples/factory --out cost/
+```
+
+[![Monthly cost by pipeline: the hourly customer sync costs most, almost all of it data movement](examples/output/cost/cost-estimate.svg)](https://amarmanthena.github.io/adf-pipeline-mapper/cost/)
+
+Every activity run becomes usage on Data Factory's meters, from the billing figures ADF writes into activity output,
+and the trigger schedules in the map project it to a month. The sample comes to about $180 a month, and the
+estimator finds about $142 of it to cut: a copy that runs with 32 DIU to move a few hundred KB every hour, a
+32-core memory optimized data flow writing 12,000 rows, 16 tiny store copies each billed a full minute, a 16-core
+flow that needs 8, a retry that re-runs the whole sync, and two data flows that could share a warm cluster.
+
+The rates are **illustrative sample rates dated 2026-12-27**, rounded from pay-as-you-go list prices for one US
+region. They are not a quote and will go out of date. Pass `--rates` with your own, or type them into the
+[live page](https://amarmanthena.github.io/adf-pipeline-mapper/cost/), where every figure updates.
+
+## Audit the security
+
+```bash
+python skills/adf-security-audit/scripts/security_audit.py examples/factory --out security/
+python skills/adf-security-audit/scripts/security_audit.py examples/factory --strict --format sarif > adf.sarif
+```
+
+It reads the same JSON as the mapper and never prints a secret: findings name the property, not the value. On the
+sample it finds 11 problems, 4 of them high: passwords and an API key typed into three linked services, and an SFTP
+connection to a partner that skips the host key check. The rest are the lake, warehouse and Key Vault reached over
+public endpoints with no managed virtual network, two Web activities and an API that sign in with nothing though
+the factory has a managed identity, a webhook address kept as a plain global parameter, and two SQL connections
+that don't ask for encryption. `--strict` exits with 1 on high findings, and the SARIF file can go straight to
+GitHub code scanning.
+
 ## Coming next
 
-The map is built so the next skills can read it rather than parse the JSON again:
-
-1. **Run traces, cost and security:** a waterfall per pipeline run from exported activity runs, a cost estimate
-   from copy and data flow time, and an audit of inline secrets, public endpoints and missing managed identity.
-2. **Fabric migration planner:** sorts each pipeline into moves as is, needs changes, or blocked, with a sized
-   backlog; plus a pull request reviewer for factory changes and an MCP server so agents can query the map.
+**Fabric migration planner:** sorts each pipeline into moves as is, needs changes, or blocked, with a sized
+backlog; plus a pull request reviewer for factory changes and an MCP server so agents can query the map.
 
 ## Limits
 
@@ -117,6 +183,10 @@ The map is built so the next skills can read it rather than parse the JSON again
   in the factory JSON, so lineage stops at the procedure name.
 - Data flows are traced at the stream level: every source is treated as feeding every sink.
 - Expressions are classified, not evaluated. Names that depend on run-time values keep `{placeholders}`.
+- Cost estimates use sample rates and cover Data Factory's pipeline meters only, not self-hosted machines, managed
+  virtual network charges or the stores and compute that pipelines call.
+- The security audit sees only the factory JSON: not role assignments, Key Vault access policies or network rules
+  on the stores.
 
 ## Related
 

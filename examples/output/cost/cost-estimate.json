@@ -1,0 +1,640 @@
+{
+  "tool": "adf-cost-estimator",
+  "version": "0.2.0",
+  "rates": {
+    "as_of": "2026-12-27",
+    "currency": "USD",
+    "label": "Illustrative sample rates",
+    "rates": {
+      "orch_azure": 1.0,
+      "orch_shir": 1.5,
+      "move_azure": 0.25,
+      "move_shir": 0.1,
+      "pipe_azure": 0.005,
+      "pipe_shir": 0.002,
+      "ext_azure": 0.00025,
+      "ext_shir": 0.0001,
+      "df_general": 0.274,
+      "df_memory": 0.343
+    }
+  },
+  "meters": {
+    "orch_azure": [
+      "Orchestration, Azure runtime",
+      "1,000 activity runs"
+    ],
+    "orch_shir": [
+      "Orchestration, self-hosted runtime",
+      "1,000 activity runs"
+    ],
+    "move_azure": [
+      "Data movement, Azure runtime",
+      "DIU-hours"
+    ],
+    "move_shir": [
+      "Data movement, self-hosted runtime",
+      "hours"
+    ],
+    "pipe_azure": [
+      "Pipeline activities, Azure runtime",
+      "hours"
+    ],
+    "pipe_shir": [
+      "Pipeline activities, self-hosted runtime",
+      "hours"
+    ],
+    "ext_azure": [
+      "External activities, Azure runtime",
+      "hours"
+    ],
+    "ext_shir": [
+      "External activities, self-hosted runtime",
+      "hours"
+    ],
+    "df_general": [
+      "Data flow, general purpose",
+      "vCore-hours"
+    ],
+    "df_memory": [
+      "Data flow, memory optimized",
+      "vCore-hours"
+    ]
+  },
+  "summary": {
+    "factory": "adf-larkspur-retail",
+    "days": 30,
+    "from": "2026-12-14T10:00:07.646000+00:00",
+    "to": "2026-12-20T23:16:02.398000+00:00",
+    "top_level_runs": 32,
+    "activity_runs": 574,
+    "usage_from_billing": 310,
+    "usage_estimated": 264,
+    "monthly_usage": {
+      "orch_azure": 6.053184,
+      "ext_azure": 33.646628,
+      "orch_shir": 0.017143,
+      "move_shir": 3.071143,
+      "move_azure": 469.987714,
+      "df_general": 50.286,
+      "pipe_azure": 0.501,
+      "df_memory": 124.519851
+    },
+    "monthly_cost": 180.3825,
+    "possible_saving": 142.396546
+  },
+  "pipelines": [
+    {
+      "pipeline": "PL_Customer_Sync",
+      "started_by": "TR_Hourly_CustomerSync",
+      "trigger_type": "ScheduleTrigger",
+      "observed_runs": 24,
+      "failed_runs": 0,
+      "runs_per_month": 720.0,
+      "basis": "TR_Hourly_CustomerSync schedule",
+      "per_run_usage": {
+        "orch_azure": 0.005625,
+        "move_azure": 0.599963,
+        "ext_azure": 0.037575
+      },
+      "monthly_usage": {
+        "orch_azure": 4.05,
+        "move_azure": 431.973,
+        "ext_azure": 27.054
+      },
+      "failed_usage": {},
+      "per_run_cost": 0.1556,
+      "monthly_cost": 112.05
+    },
+    {
+      "pipeline": "PL_Master_NightlyLoad",
+      "started_by": "TR_Nightly_0200",
+      "trigger_type": "ScheduleTrigger",
+      "observed_runs": 7,
+      "failed_runs": 3,
+      "runs_per_month": 30.0,
+      "basis": "TR_Nightly_0200 schedule",
+      "per_run_usage": {
+        "orch_azure": 0.065857,
+        "ext_azure": 0.214657,
+        "orch_shir": 0.000571,
+        "move_shir": 0.102371,
+        "move_azure": 1.267157,
+        "df_general": 1.6762,
+        "pipe_azure": 0.0167,
+        "df_memory": 3.580929
+      },
+      "monthly_usage": {
+        "orch_azure": 1.975714,
+        "ext_azure": 6.439714,
+        "orch_shir": 0.017143,
+        "move_shir": 3.071143,
+        "move_azure": 38.014714,
+        "df_general": 50.286,
+        "pipe_azure": 0.501,
+        "df_memory": 107.427857
+      },
+      "failed_usage": {
+        "orch_azure": 0.147,
+        "pipe_azure": 0.0501,
+        "move_azure": 3.6015,
+        "ext_azure": 0.1503,
+        "df_general": 4.8,
+        "df_memory": 10.6666
+      },
+      "per_run_cost": 2.0814,
+      "monthly_cost": 62.4425
+    },
+    {
+      "pipeline": "PL_Build_Dimensions",
+      "started_by": "TR_StoreMaster_FileArrived",
+      "trigger_type": "BlobEventsTrigger",
+      "observed_runs": 1,
+      "failed_runs": 0,
+      "runs_per_month": 4.578254,
+      "basis": "1 observed run, projected",
+      "per_run_usage": {
+        "orch_azure": 0.006,
+        "df_memory": 3.7333,
+        "ext_azure": 0.0334
+      },
+      "monthly_usage": {
+        "orch_azure": 0.02747,
+        "df_memory": 17.091994,
+        "ext_azure": 0.152914
+      },
+      "failed_usage": {},
+      "per_run_cost": 1.2865,
+      "monthly_cost": 5.8901
+    }
+  ],
+  "activities": [
+    {
+      "pipeline": "PL_Customer_Sync",
+      "activity": "CopyChangedCustomers",
+      "type": "Copy",
+      "runs": 27,
+      "monthly_usage": {
+        "orch_azure": 0.81,
+        "move_azure": 431.973
+      },
+      "integration_runtime": "AutoResolveIntegrationRuntime (West US 2)",
+      "monthly_cost": 108.8033
+    },
+    {
+      "pipeline": "PL_Build_Dimensions",
+      "activity": "LoadDimCustomer",
+      "type": "ExecuteDataFlow",
+      "runs": 8,
+      "monthly_usage": {
+        "orch_azure": 0.034578,
+        "df_memory": 124.519851
+      },
+      "integration_runtime": "AutoResolveIntegrationRuntime (West US 2)",
+      "monthly_cost": 42.7449
+    },
+    {
+      "pipeline": "PL_Ingest_Ecom_Orders",
+      "activity": "CleanOrders",
+      "type": "ExecuteDataFlow",
+      "runs": 7,
+      "monthly_usage": {
+        "orch_azure": 0.03,
+        "df_general": 50.286
+      },
+      "integration_runtime": "AutoResolveIntegrationRuntime (West US 2)",
+      "monthly_cost": 13.8084
+    },
+    {
+      "pipeline": "PL_Ingest_POS_Sales",
+      "activity": "CopyStoreSales",
+      "type": "Copy",
+      "runs": 112,
+      "monthly_usage": {
+        "orch_azure": 0.48,
+        "move_azure": 32.016
+      },
+      "integration_runtime": "AutoResolveIntegrationRuntime (West US 2)",
+      "monthly_cost": 8.484
+    },
+    {
+      "pipeline": "PL_Ingest_Ecom_Orders",
+      "activity": "CopyOrdersToLake",
+      "type": "Copy",
+      "runs": 7,
+      "monthly_usage": {
+        "orch_azure": 0.03,
+        "move_azure": 3.999
+      },
+      "integration_runtime": "AutoResolveIntegrationRuntime (West US 2)",
+      "monthly_cost": 1.0297
+    },
+    {
+      "pipeline": "PL_Customer_Sync",
+      "activity": "LogSyncDone",
+      "type": "SqlServerStoredProcedure",
+      "runs": 27,
+      "monthly_usage": {
+        "orch_azure": 0.81,
+        "ext_azure": 13.527
+      },
+      "integration_runtime": "AutoResolveIntegrationRuntime (West US 2)",
+      "monthly_cost": 0.8134
+    },
+    {
+      "pipeline": "PL_Customer_Merge",
+      "activity": "MergeCustomers",
+      "type": "SqlServerStoredProcedure",
+      "runs": 27,
+      "monthly_usage": {
+        "orch_azure": 0.81,
+        "ext_azure": 13.527
+      },
+      "integration_runtime": "AutoResolveIntegrationRuntime (West US 2)",
+      "monthly_cost": 0.8134
+    },
+    {
+      "pipeline": "PL_Customer_Sync",
+      "activity": "ExecMergeCustomers",
+      "type": "ExecutePipeline",
+      "runs": 27,
+      "monthly_usage": {
+        "orch_azure": 0.81
+      },
+      "integration_runtime": null,
+      "monthly_cost": 0.81
+    },
+    {
+      "pipeline": "PL_Build_Sales_Facts",
+      "activity": "CopyFactsToCurated",
+      "type": "Copy",
+      "runs": 4,
+      "monthly_usage": {
+        "orch_azure": 0.017143,
+        "move_azure": 1.999714
+      },
+      "integration_runtime": "AutoResolveIntegrationRuntime (West US 2)",
+      "monthly_cost": 0.5171
+    },
+    {
+      "pipeline": "PL_Ingest_POS_Sales",
+      "activity": "SetLastStore",
+      "type": "SetVariable",
+      "runs": 112,
+      "monthly_usage": {
+        "orch_azure": 0.48
+      },
+      "integration_runtime": null,
+      "monthly_cost": 0.48
+    },
+    {
+      "pipeline": "PL_Refresh_Inventory",
+      "activity": "CopyStockLevels",
+      "type": "Copy",
+      "runs": 4,
+      "monthly_usage": {
+        "orch_shir": 0.017143,
+        "move_shir": 3.071143
+      },
+      "integration_runtime": "ir-selfhosted-wms",
+      "monthly_cost": 0.3328
+    },
+    {
+      "pipeline": "PL_Refresh_Inventory",
+      "activity": "CheckSnapshotStatus",
+      "type": "WebActivity",
+      "runs": 45,
+      "monthly_usage": {
+        "orch_azure": 0.192857,
+        "ext_azure": 3.220714
+      },
+      "integration_runtime": "AutoResolveIntegrationRuntime (West US 2)",
+      "monthly_cost": 0.1937
+    },
+    {
+      "pipeline": "PL_Refresh_Inventory",
+      "activity": "PauseBeforeRetry",
+      "type": "Wait",
+      "runs": 45,
+      "monthly_usage": {
+        "orch_azure": 0.192857
+      },
+      "integration_runtime": null,
+      "monthly_cost": 0.1929
+    },
+    {
+      "pipeline": "PL_Customer_Merge",
+      "activity": "RetryWholeSync",
+      "type": "ExecutePipeline",
+      "runs": 3,
+      "monthly_usage": {
+        "orch_azure": 0.09
+      },
+      "integration_runtime": null,
+      "monthly_cost": 0.09
+    },
+    {
+      "pipeline": "PL_Build_Dimensions",
+      "activity": "LoadDimProduct",
+      "type": "SqlServerStoredProcedure",
+      "runs": 8,
+      "monthly_usage": {
+        "orch_azure": 0.034578,
+        "ext_azure": 0.577457
+      },
+      "integration_runtime": "AutoResolveIntegrationRuntime (West US 2)",
+      "monthly_cost": 0.0347
+    },
+    {
+      "pipeline": "PL_Build_Dimensions",
+      "activity": "MergeDimStore",
+      "type": "Script",
+      "runs": 8,
+      "monthly_usage": {
+        "orch_azure": 0.034578,
+        "ext_azure": 0.577457
+      },
+      "integration_runtime": "AutoResolveIntegrationRuntime (West US 2)",
+      "monthly_cost": 0.0347
+    },
+    {
+      "pipeline": "PL_Build_Dimensions",
+      "activity": "CheckEnvironment",
+      "type": "Switch",
+      "runs": 8,
+      "monthly_usage": {
+        "orch_azure": 0.034578
+      },
+      "integration_runtime": null,
+      "monthly_cost": 0.0346
+    },
+    {
+      "pipeline": "PL_Build_Dimensions",
+      "activity": "SkipStatsOutsideProd",
+      "type": "Wait",
+      "runs": 8,
+      "monthly_usage": {
+        "orch_azure": 0.034578
+      },
+      "integration_runtime": null,
+      "monthly_cost": 0.0346
+    },
+    {
+      "pipeline": "PL_Ingest_POS_Sales",
+      "activity": "GetStoreList",
+      "type": "Lookup",
+      "runs": 7,
+      "monthly_usage": {
+        "orch_azure": 0.03,
+        "pipe_azure": 0.501
+      },
+      "integration_runtime": "AutoResolveIntegrationRuntime (West US 2)",
+      "monthly_cost": 0.0325
+    },
+    {
+      "pipeline": "PL_Ingest_POS_Sales",
+      "activity": "LogStoreCount",
+      "type": "SqlServerStoredProcedure",
+      "runs": 7,
+      "monthly_usage": {
+        "orch_azure": 0.03,
+        "ext_azure": 0.501
+      },
+      "integration_runtime": "AutoResolveIntegrationRuntime (West US 2)",
+      "monthly_cost": 0.0301
+    },
+    {
+      "pipeline": "PL_Master_NightlyLoad",
+      "activity": "SetRunDate",
+      "type": "SetVariable",
+      "runs": 7,
+      "monthly_usage": {
+        "orch_azure": 0.03
+      },
+      "integration_runtime": null,
+      "monthly_cost": 0.03
+    },
+    {
+      "pipeline": "PL_Master_NightlyLoad",
+      "activity": "ExecIngestEcom",
+      "type": "ExecutePipeline",
+      "runs": 7,
+      "monthly_usage": {
+        "orch_azure": 0.03
+      },
+      "integration_runtime": null,
+      "monthly_cost": 0.03
+    },
+    {
+      "pipeline": "PL_Master_NightlyLoad",
+      "activity": "ExecIngestPOS",
+      "type": "ExecutePipeline",
+      "runs": 7,
+      "monthly_usage": {
+        "orch_azure": 0.03
+      },
+      "integration_runtime": null,
+      "monthly_cost": 0.03
+    },
+    {
+      "pipeline": "PL_Master_NightlyLoad",
+      "activity": "ExecRefreshInventory",
+      "type": "ExecutePipeline",
+      "runs": 7,
+      "monthly_usage": {
+        "orch_azure": 0.03
+      },
+      "integration_runtime": null,
+      "monthly_cost": 0.03
+    },
+    {
+      "pipeline": "PL_Master_NightlyLoad",
+      "activity": "ExecBuildDimensions",
+      "type": "ExecutePipeline",
+      "runs": 7,
+      "monthly_usage": {
+        "orch_azure": 0.03
+      },
+      "integration_runtime": null,
+      "monthly_cost": 0.03
+    },
+    {
+      "pipeline": "PL_Ingest_Ecom_Orders",
+      "activity": "IfAnyOrders",
+      "type": "IfCondition",
+      "runs": 7,
+      "monthly_usage": {
+        "orch_azure": 0.03
+      },
+      "integration_runtime": null,
+      "monthly_cost": 0.03
+    },
+    {
+      "pipeline": "PL_Ingest_POS_Sales",
+      "activity": "ForEachStore",
+      "type": "ForEach",
+      "runs": 7,
+      "monthly_usage": {
+        "orch_azure": 0.03
+      },
+      "integration_runtime": null,
+      "monthly_cost": 0.03
+    },
+    {
+      "pipeline": "PL_Build_Sales_Facts",
+      "activity": "LoadFactIncremental",
+      "type": "SqlServerStoredProcedure",
+      "runs": 4,
+      "monthly_usage": {
+        "orch_azure": 0.017143,
+        "ext_azure": 1.143429
+      },
+      "integration_runtime": "AutoResolveIntegrationRuntime (West US 2)",
+      "monthly_cost": 0.0174
+    },
+    {
+      "pipeline": "PL_Master_NightlyLoad",
+      "activity": "LogRunEnd",
+      "type": "SqlServerStoredProcedure",
+      "runs": 4,
+      "monthly_usage": {
+        "orch_azure": 0.017143,
+        "ext_azure": 0.286286
+      },
+      "integration_runtime": "AutoResolveIntegrationRuntime (West US 2)",
+      "monthly_cost": 0.0172
+    },
+    {
+      "pipeline": "PL_Build_Sales_Facts",
+      "activity": "LogFactRows",
+      "type": "SqlServerStoredProcedure",
+      "runs": 4,
+      "monthly_usage": {
+        "orch_azure": 0.017143,
+        "ext_azure": 0.286286
+      },
+      "integration_runtime": "AutoResolveIntegrationRuntime (West US 2)",
+      "monthly_cost": 0.0172
+    },
+    {
+      "pipeline": "PL_Master_NightlyLoad",
+      "activity": "ExecBuildFacts",
+      "type": "ExecutePipeline",
+      "runs": 4,
+      "monthly_usage": {
+        "orch_azure": 0.017143
+      },
+      "integration_runtime": null,
+      "monthly_cost": 0.0171
+    },
+    {
+      "pipeline": "PL_Refresh_Inventory",
+      "activity": "WaitForWmsSnapshot",
+      "type": "Until",
+      "runs": 4,
+      "monthly_usage": {
+        "orch_azure": 0.017143
+      },
+      "integration_runtime": null,
+      "monthly_cost": 0.0171
+    },
+    {
+      "pipeline": "PL_Build_Sales_Facts",
+      "activity": "IfFullReload",
+      "type": "IfCondition",
+      "runs": 4,
+      "monthly_usage": {
+        "orch_azure": 0.017143
+      },
+      "integration_runtime": null,
+      "monthly_cost": 0.0171
+    }
+  ],
+  "findings": [
+    {
+      "code": "oversized-diu",
+      "severity": "warning",
+      "message": "CopyChangedCustomers in PL_Customer_Sync runs with 32 DIU to copy a median of 414.1 KB, and every run is billed at least one minute at 32 DIU. Setting dataIntegrationUnits to 4 would cut its data movement cost by 88%, and it would barely slow down, because the copy waits on the source, not on DIUs.",
+      "pipeline": "PL_Customer_Sync",
+      "activity": "CopyChangedCustomers",
+      "delta_usage": {
+        "move_azure": -377.976375
+      },
+      "monthly_saving": 94.4941
+    },
+    {
+      "code": "oversized-dataflow",
+      "severity": "warning",
+      "message": "LoadDimCustomer in PL_Build_Dimensions runs on 32 memory optimized cores to write a median of 12,003 rows, in 1m 33s of work after 4m 44s of cluster start. An 8-core general purpose cluster is the smallest size and is plenty for that much data.",
+      "pipeline": "PL_Build_Dimensions",
+      "activity": "LoadDimCustomer",
+      "delta_usage": {
+        "df_memory": -124.519851,
+        "df_general": 31.129963
+      },
+      "monthly_saving": 34.1807
+    },
+    {
+      "code": "oversized-dataflow",
+      "severity": "warning",
+      "message": "CleanOrders in PL_Ingest_Ecom_Orders runs on 16 general purpose cores to write a median of 43,998 rows, in 2m 19s of work after 3m 22s of cluster start. An 8-core general purpose cluster is the smallest size and is plenty for that much data.",
+      "pipeline": "PL_Ingest_Ecom_Orders",
+      "activity": "CleanOrders",
+      "delta_usage": {
+        "df_general": -25.143
+      },
+      "monthly_saving": 6.8892
+    },
+    {
+      "code": "rerun-on-failure",
+      "severity": "info",
+      "message": "RetryWholeSync in PL_Customer_Merge re-runs all of PL_Customer_Sync when one step fails (3 times in the log). A retry policy on the activity that fails would retry only that step, without copying the data again.",
+      "pipeline": "PL_Customer_Merge",
+      "activity": "RetryWholeSync",
+      "overlaps": true,
+      "delta_usage": {
+        "orch_azure": -0.36,
+        "move_azure": -47.997,
+        "ext_azure": -3.006
+      },
+      "monthly_saving": 12.36
+    },
+    {
+      "code": "copies-in-loop",
+      "severity": "info",
+      "message": "ForEachStore in PL_Ingest_POS_Sales copies 16 files a run one by one, and each CopyStoreSales is billed at least a full minute though it moves data for a median of 14 s. One Copy activity with a wildcard file path, or a file list, would be billed for the time it actually takes.",
+      "pipeline": "PL_Ingest_POS_Sales",
+      "activity": "CopyStoreSales",
+      "delta_usage": {
+        "move_azure": -23.730286,
+        "orch_azure": -0.9
+      },
+      "monthly_saving": 6.8326
+    },
+    {
+      "code": "reuse-cluster",
+      "severity": "info",
+      "message": "LoadDimCustomer starts 6.0 s after CleanOrders finishes, in the same run, and then waits 4m 42s for a cluster of its own. Run both on one Azure integration runtime of the same size with a time to live of 10 minutes, and LoadDimCustomer picks up the warm cluster instead. The saving here assumes both on 8 general purpose cores.",
+      "pipeline": "PL_Build_Dimensions",
+      "activity": "LoadDimCustomer",
+      "overlaps": true,
+      "delta_usage": {
+        "df_general": -18.285543
+      },
+      "monthly_saving": 5.0102
+    },
+    {
+      "code": "failed-run-spend",
+      "severity": "info",
+      "message": "3 runs of PL_Master_NightlyLoad in the log failed after doing most of their work, which then has to run again.",
+      "pipeline": "PL_Master_NightlyLoad",
+      "spent_usage": {
+        "orch_azure": 0.144,
+        "pipe_azure": 0.0501,
+        "move_azure": 3.6015,
+        "ext_azure": 0.1503,
+        "df_general": 4.8,
+        "df_memory": 10.6666
+      }
+    }
+  ]
+}

@@ -28,7 +28,7 @@ import re
 import sys
 from pathlib import Path
 
-TOOL_VERSION = "0.1.0"
+TOOL_VERSION = "0.2.0"
 REPO_URL = "https://github.com/amarmanthena/adf-pipeline-mapper"
 MAX_FILE_BYTES = 20 * 1024 * 1024
 

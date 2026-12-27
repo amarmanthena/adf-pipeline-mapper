@@ -1,0 +1,286 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "adf-security-audit",
+          "version": "0.2.0",
+          "informationUri": "https://github.com/amarmanthena/adf-pipeline-mapper",
+          "rules": [
+            {
+              "id": "inline-secret",
+              "name": "inline secret",
+              "shortDescription": {
+                "text": "Secret typed into LS_Legacy_PromoDb"
+              },
+              "help": {
+                "text": "Store the secret in Key Vault and reference it from the linked service (an AzureKeyVaultSecret reference), or use managed identity where the store supports it."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "sftp-host-key-skipped",
+              "name": "sftp host key skipped",
+              "shortDescription": {
+                "text": "LS_Sftp_Finance skips the SFTP host key check"
+              },
+              "help": {
+                "text": "Set skipHostKeyValidation to false and put the server's host key fingerprint in hostKeyFingerprint."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "anonymous-endpoint",
+              "name": "anonymous endpoint",
+              "shortDescription": {
+                "text": "LS_Web_StatusApi calls its API with no sign-in"
+              },
+              "help": {
+                "text": "Use managed identity (or a service principal) if the API is behind Microsoft Entra ID, or put the API behind authentication and keep the credential in Key Vault."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            },
+            {
+              "id": "public-endpoints",
+              "name": "public endpoints",
+              "shortDescription": {
+                "text": "Azure stores are reached over public endpoints"
+              },
+              "help": {
+                "text": "Turn on a managed virtual network for the Azure integration runtime, add managed private endpoints for these stores, and then disable public network access on the stores."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            },
+            {
+              "id": "web-call-no-auth",
+              "name": "web call no auth",
+              "shortDescription": {
+                "text": "NotifyFailure calls a URL with no authentication"
+              },
+              "help": {
+                "text": "Set the activity's authentication to the factory's managed identity (System Assigned Managed Identity) and have the endpoint check the token."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            },
+            {
+              "id": "secret-like-parameter",
+              "name": "secret like parameter",
+              "shortDescription": {
+                "text": "Global parameter AlertWebhookUrl looks like a secret"
+              },
+              "help": {
+                "text": "Keep the value in Key Vault and read it at run time with a Web activity that has secure output on, or pass it as a secure string parameter."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              }
+            },
+            {
+              "id": "sql-encrypt-unset",
+              "name": "sql encrypt unset",
+              "shortDescription": {
+                "text": "LS_Legacy_PromoDb does not ask for an encrypted connection"
+              },
+              "help": {
+                "text": "Add Encrypt=True to the connection string."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "inline-secret",
+          "level": "error",
+          "message": {
+            "text": "LS_Legacy_PromoDb (SqlServer) holds a secret in connectionString, typed into the linked service. Anyone who can read the factory's git repo or export can read it, and it has to be changed in every copy of the factory when it rotates. Fix: Store the secret in Key Vault and reference it from the linked service (an AzureKeyVaultSecret reference), or use managed identity where the store supports it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "linkedService/LS_Legacy_PromoDb.json"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "inline-secret",
+          "level": "error",
+          "message": {
+            "text": "LS_OnPrem_WMS (SqlServer) holds a secret in password, typed into the linked service. Anyone who can read the factory's git repo or export can read it, and it has to be changed in every copy of the factory when it rotates. Fix: Store the secret in Key Vault and reference it from the linked service (an AzureKeyVaultSecret reference), or use managed identity where the store supports it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "linkedService/LS_OnPrem_WMS.json"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "inline-secret",
+          "level": "error",
+          "message": {
+            "text": "LS_Rest_Shopfront (RestService) holds a secret in authHeaders.x-api-key, typed into the linked service. Anyone who can read the factory's git repo or export can read it, and it has to be changed in every copy of the factory when it rotates. Fix: Store the secret in Key Vault and reference it from the linked service (an AzureKeyVaultSecret reference), or use managed identity where the store supports it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "linkedService/LS_Rest_Shopfront.json"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "sftp-host-key-skipped",
+          "level": "error",
+          "message": {
+            "text": "LS_Sftp_Finance connects to sftp.finance-partner.example without checking its host key, so a machine in the middle could pose as the server and receive what the factory sends. Fix: Set skipHostKeyValidation to false and put the server's host key fingerprint in hostKeyFingerprint."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "linkedService/LS_Sftp_Finance.json"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "anonymous-endpoint",
+          "level": "warning",
+          "message": {
+            "text": "LS_Web_StatusApi (HttpServer) uses anonymous authentication, so the API it calls answers anyone who can reach it. Nothing in the factory uses it, so removing it is the simplest fix. Fix: Use managed identity (or a service principal) if the API is behind Microsoft Entra ID, or put the API behind authentication and keep the credential in Key Vault."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "linkedService/LS_Web_StatusApi.json"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "public-endpoints",
+          "level": "warning",
+          "message": {
+            "text": "The factory has no managed virtual network, so LS_Adls_Lake, LS_AzureSql_DW, LS_KeyVault are reached from shared Azure integration runtimes over public endpoints. Each store has to accept traffic from Azure's public ranges. Fix: Turn on a managed virtual network for the Azure integration runtime, add managed private endpoints for these stores, and then disable public network access on the stores."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "factory/adf-larkspur-retail.json"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "web-call-no-auth",
+          "level": "warning",
+          "message": {
+            "text": "NotifyFailure in PL_Master_NightlyLoad sends a POST to the address in global parameter AlertWebhookUrl with no authentication, so the endpoint has to accept calls from anyone who can reach it. The factory has a managed identity it could use. Fix: Set the activity's authentication to the factory's managed identity (System Assigned Managed Identity) and have the endpoint check the token."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "pipeline/PL_Master_NightlyLoad.json"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "web-call-no-auth",
+          "level": "warning",
+          "message": {
+            "text": "CheckSnapshotStatus in PL_Refresh_Inventory sends a GET to https://wms-status.larkspur-retail.example/snapshots/\u2026 (built by an expression) with no authentication, so the endpoint has to accept calls from anyone who can reach it. The factory has a managed identity it could use. Fix: Set the activity's authentication to the factory's managed identity (System Assigned Managed Identity) and have the endpoint check the token."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "pipeline/PL_Refresh_Inventory.json"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "secret-like-parameter",
+          "level": "note",
+          "message": {
+            "text": "Global parameter AlertWebhookUrl holds a plain value that, going by its name, works like a credential (a webhook address usually carries its own token). Global parameters show in the factory's JSON and in the input of every activity that uses them, here PL_Master_NightlyLoad. Fix: Keep the value in Key Vault and read it at run time with a Web activity that has secure output on, or pass it as a secure string parameter."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "factory/adf-larkspur-retail.json"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "sql-encrypt-unset",
+          "level": "note",
+          "message": {
+            "text": "LS_Legacy_PromoDb reaches SQL Server without Encrypt=True in its connection string, so whether the link is encrypted depends on the driver and the server's settings. Fix: Add Encrypt=True to the connection string."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "linkedService/LS_Legacy_PromoDb.json"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "sql-encrypt-unset",
+          "level": "note",
+          "message": {
+            "text": "LS_OnPrem_WMS reaches SQL Server without Encrypt=True in its connection string, so whether the link is encrypted depends on the driver and the server's settings. Fix: Add Encrypt=True to the connection string."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "linkedService/LS_OnPrem_WMS.json"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
